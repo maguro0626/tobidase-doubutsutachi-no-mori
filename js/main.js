@@ -47,7 +47,119 @@ const ITEMS = {
   shell:{name:'きれいなかいがら',icon:'🐚',price:80,kind:'shell'},
   flower:{name:'のはな',icon:'🌼',price:60,kind:'flower'},
   kinoko:{name:'きのこ',icon:'🍄',price:110,kind:'food'},
+  wood:{name:'きのえだ',icon:'🪵',price:90,kind:'material'},
+  moneybag:{name:'おかねぶくろ',icon:'💰',price:500,kind:'treasure'},
+  seed:{name:'はなのたね',icon:'🌱',price:60,kind:'seed'},
+  sapling:{name:'きのなえ',icon:'🌿',price:300,kind:'seed'},
+  // フェーズ2: 魚24種・虫24種・化石8種・南国果物（出現条件は SPECIES）
+  fish_iwashi:{name:'いわし',price:90,kind:'fish'}, fish_sanma:{name:'さんま',price:220,kind:'fish'},
+  fish_buri:{name:'ぶり',price:780,kind:'fish'}, fish_suzuki:{name:'すずき',price:520,kind:'fish'},
+  fish_hirame:{name:'ひらめ',price:640,kind:'fish'}, fish_karei:{name:'かれい',price:380,kind:'fish'},
+  fish_anago:{name:'あなご',price:460,kind:'fish'}, fish_tako:{name:'たこ',price:560,kind:'fish'},
+  fish_kurage:{name:'くらげ',price:300,kind:'fish'}, fish_fugu:{name:'ふぐ',price:720,kind:'fish'},
+  fish_dojou:{name:'どじょう',price:140,kind:'fish'}, fish_namazu:{name:'なまず',price:580,kind:'fish'},
+  fish_wakasagi:{name:'わかさぎ',price:160,kind:'fish'}, fish_ayu:{name:'あゆ',price:440,kind:'fish'},
+  fish_maguro:{name:'まぐろ',price:2400,kind:'fish'}, fish_ei:{name:'えい',price:1100,kind:'fish'},
+  bug_kuwagata:{name:'くわがた',price:820,kind:'bug'}, bug_semi:{name:'せみ',price:260,kind:'bug'},
+  bug_koorogi:{name:'こおろぎ',price:180,kind:'bug'}, bug_batta:{name:'ばった',price:150,kind:'bug'},
+  bug_kamakiri:{name:'かまきり',price:430,kind:'bug'}, bug_mitsubachi:{name:'みつばち',price:340,kind:'bug'},
+  bug_katatsumuri:{name:'かたつむり',price:200,kind:'bug'}, bug_dangomushi:{name:'だんごむし',price:120,kind:'bug'},
+  bug_aosuji:{name:'あおすじあげは',price:380,kind:'bug'}, bug_kichou:{name:'きちょう',price:240,kind:'bug'},
+  bug_shijimi:{name:'べにしじみ',price:210,kind:'bug'}, bug_kuroageha:{name:'くろあげは',price:520,kind:'bug'},
+  bug_oniyanma:{name:'おにやんま',price:900,kind:'bug'}, bug_shiokara:{name:'しおからとんぼ',price:280,kind:'bug'},
+  bug_gen:{name:'げんごろう',price:610,kind:'bug'}, bug_minomushi:{name:'みのむし',price:330,kind:'bug'},
+  bug_kabutomushi2:{name:'のこぎりくわがた',price:980,kind:'bug'}, bug_kaeru:{name:'あまがえる',price:260,kind:'bug'},
+  fossil_amber:{name:'こはく',price:1200,kind:'fossil'}, fossil_shell:{name:'アンモナイト',price:1500,kind:'fossil'},
+  fossil_leaf:{name:'はっぱのかせき',price:900,kind:'fossil'}, fossil_tooth:{name:'きょうりゅうの歯',price:1800,kind:'fossil'},
+  fossil_egg:{name:'かせきのたまご',price:1600,kind:'fossil'}, fossil_trilobite:{name:'さんようちゅう',price:1400,kind:'fossil'},
+  fossil_bone2:{name:'おおきなほね',price:1100,kind:'fossil'},
+  fruit_banana:{name:'バナナ',price:220,kind:'fruit'}, fruit_mango:{name:'マンゴー',price:420,kind:'fruit'},
+  fruit_coconut:{name:'ココナッツ',price:300,kind:'fruit'}, fruit_pine:{name:'パイナップル',price:520,kind:'fruit'},
+  island_coin:{name:'なんごくコイン',price:0,kind:'treasure'},
 };
+/* 出現条件: months=月(1-12,空=通年) hours=[開始,終了] place=sea/river/pond/island/any
+   w=重み rain=雨で増える habitat=虫の居場所 color=虫の色 */
+const SPECIES={
+  fish_aji:{place:'sea',w:30},fish_saba:{place:'sea',w:24},fish_tai:{place:'sea',w:16},
+  fish_ika:{place:'sea',hours:[17,5],w:18},fish_hoshi:{place:'sea',hours:[19,4],w:3},
+  fish_iwashi:{place:'sea',w:30},fish_sanma:{place:'sea',months:[9,10,11],w:22},
+  fish_buri:{place:'sea',months:[12,1,2],w:10},fish_suzuki:{place:'sea',w:12,rain:1.6},
+  fish_hirame:{place:'sea',w:9},fish_karei:{place:'sea',months:[11,12,1,2,3],w:12},
+  fish_anago:{place:'sea',hours:[18,5],w:12},fish_tako:{place:'sea',months:[6,7,8],w:10},
+  fish_kurage:{place:'sea',months:[7,8,9],w:14},fish_fugu:{place:'sea',months:[12,1,2],w:7},
+  fish_maguro:{place:'sea',w:3},fish_ei:{place:'sea',months:[5,6,7,8],w:5},
+  fish_funa:{place:'river',w:30},fish_koi:{place:'pond',w:9},fish_unagi:{place:'river',hours:[18,5],w:16,rain:1.5},
+  fish_dojou:{place:'pond',w:22},fish_namazu:{place:'river',hours:[19,4],w:9,rain:1.8},
+  fish_wakasagi:{place:'pond',months:[12,1,2],w:20},fish_ayu:{place:'river',months:[6,7,8],w:14},
+  bug_chou:{habitat:'flower',hours:[7,17],w:26,color:0xffffff},bug_ageha:{habitat:'flower',hours:[8,17],w:16,color:0x3a6fd8},
+  bug_tento:{habitat:'flower',hours:[7,18],w:18,color:0xe5453c},bug_kabuto:{habitat:'forest',hours:[18,5],months:[6,7,8],w:12,color:0x5c4230},
+  bug_hotaru:{habitat:'pond',hours:[19,3],months:[6,7],w:18,color:0xfff2a8},bug_tonbo:{habitat:'pond',hours:[9,18],months:[8,9,10],w:16,color:0xe56b6f},
+  bug_kuwagata:{habitat:'forest',hours:[18,5],months:[6,7,8],w:10,color:0x3a2e26},
+  bug_semi:{habitat:'forest',hours:[8,17],months:[7,8],w:22,color:0x8a9a5b},
+  bug_koorogi:{habitat:'grass',hours:[17,23],months:[9,10,11],w:18,color:0x6e5638},
+  bug_batta:{habitat:'grass',hours:[8,17],months:[5,6,7,8,9,10],w:20,color:0x7ab648},
+  bug_kamakiri:{habitat:'grass',hours:[8,17],months:[8,9,10],w:11,color:0x5da85f},
+  bug_mitsubachi:{habitat:'flower',hours:[8,16],w:15,color:0xffd166},
+  bug_katatsumuri:{habitat:'grass',w:14,rain:3,color:0xc9a86a},
+  bug_dangomushi:{habitat:'forest',w:16,color:0x8a8f96},
+  bug_aosuji:{habitat:'flower',hours:[8,16],months:[5,6,7,8],w:12,color:0x4fb3d9},
+  bug_kichou:{habitat:'flower',hours:[8,17],w:16,color:0xf6e27a},
+  bug_shijimi:{habitat:'flower',hours:[9,17],w:15,color:0xf28c4a},
+  bug_kuroageha:{habitat:'flower',hours:[8,17],months:[5,6,7,8,9],w:8,color:0x33302e},
+  bug_oniyanma:{habitat:'pond',hours:[9,17],months:[7,8],w:6,color:0x3a6a4a},
+  bug_shiokara:{habitat:'pond',hours:[9,17],months:[6,7,8,9],w:14,color:0x7ec8e3},
+  bug_gen:{habitat:'pond',hours:[18,5],w:9,color:0x4a5a3a},
+  bug_minomushi:{habitat:'forest',months:[11,12,1,2],w:13,color:0xa9743f},
+  bug_kabutomushi2:{habitat:'forest',hours:[18,5],months:[7,8],w:7,color:0x6e3a26},
+  bug_kaeru:{habitat:'pond',w:13,rain:2.6,color:0x6fc463},
+};
+const FOSSIL_KINDS=['fossil','fossil_amber','fossil_shell','fossil_leaf','fossil_tooth','fossil_egg','fossil_trilobite','fossil_bone2'];
+const CLOTHING={
+  shirt_leaf:{name:'はっぱシャツ',price:800,kind:'shirt',shirt:[0x4fb3a9,0xffffff,'leaf']},
+  shirt_sakura:{name:'さくらワンピ',price:1400,kind:'shirt',shirt:[0xff8fab,0xffffff,'dot']},
+  shirt_stripe:{name:'しましまシャツ',price:900,kind:'shirt',shirt:[0x5d94b8,0xffffff,'stripe']},
+  shirt_star:{name:'ほしぞらパーカー',price:1600,kind:'shirt',shirt:[0x4a5480,0xffd166,'star']},
+  shirt_check:{name:'チェックシャツ',price:1000,kind:'shirt',shirt:[0xe56b6f,0xffffff,'check']},
+  shirt_sun:{name:'ひまわりシャツ',price:1200,kind:'shirt',shirt:[0xffd166,0xffffff,'dot']},
+  hat_straw:{name:'むぎわらぼうし',price:700,kind:'hat',hat:'straw'},
+  hat_cap:{name:'キャップ',price:800,kind:'hat',hat:'cap'},
+  hat_ribbon:{name:'リボン',price:900,kind:'hat',hat:'ribbon'},
+  hat_flower:{name:'はなかんむり',price:1100,kind:'hat',hat:'flower'},
+  hat_none:{name:'ぼうしなし',price:0,kind:'hat',hat:null},
+};
+const HAIR_COLORS=[0x6e4f33,0x33302e,0xb87333,0xf2d492,0xf2a7bb,0x7ec8e3,0x9b7ec8,0xe56b6f];
+const HAIR_NAMES=['ちゃいろ','くろ','あかるい茶','きん','ピンク','みずいろ','むらさき','あか'];
+const BIRTHDAYS={mochi:'4-12',ponta:'9-3',himari:'7-20',gon:'11-8',yuki:'1-26',miso:'2-22'};
+const ORDINANCES={
+  early:{name:'早起きの村',desc:'お店は朝6時から。住民も早起きになる'},
+  night:{name:'夜更かしの村',desc:'お店は夜12時まで。住民も夜型になる'},
+  beauty:{name:'美しい村',desc:'花が交配しやすく、売値が1割アップ'},
+};
+const PUBLIC_WORKS={
+  bench2:{name:'ほしのベンチ',cost:8000,spot:[6,12.5]},lamp2:{name:'さくら街灯',cost:12000,spot:[-6,-12]},
+  flowerbed:{name:'大きな花壇',cost:10000,spot:[14,9]},arch:{name:'村の入口アーチ',cost:25000,spot:[0,15.8]},
+  windmill:{name:'小さな風車',cost:40000,spot:[-24,-16]},statue:{name:'どうぶつ像',cost:30000,spot:[5.8,-0.5]},
+  clock:{name:'はな時計',cost:20000,spot:[-14,12]},fountain2:{name:'ミニ噴水',cost:35000,spot:[28,-8]},
+};
+const ACHIEVEMENTS=[
+  ['first_fish','はじめての釣り','fish',1],['fish_50','釣り名人','fish',50],['fish_dex','さかな図鑑コンプ','fishDex',24],
+  ['bug_30','虫とり名人','bug',30],['bug_dex','むし図鑑コンプ','bugDex',24],
+  ['donate_10','博物館の恩人','donate',10],['donate_30','博物館の大恩人','donate',30],
+  ['quest_10','おつかい上手','quest',10],['letter_5','文通上手','letter',5],
+  ['rich','おかねもち','earned',100000],['works_3','村づくり推進','works',3],
+  ['island','なんごくデビュー','island',1],['friend','みんなと仲良し','friendship',60],
+  ['flower_20','花いっぱい','flowers',60],
+];
+/* 道具（フェーズ1）: 店で購入し、持ち替えて使う */
+const TOOLS={
+  rod:{name:'つりざお',icon:'rod',price:400,desc:'水辺で魚を釣る'},
+  net:{name:'むしとりあみ',icon:'net',price:400,desc:'虫を捕まえる'},
+  shovel:{name:'スコップ',icon:'shovel',price:600,desc:'化石・埋蔵物を掘る／花や苗を植え替える'},
+  axe:{name:'オノ',icon:'axe',price:900,desc:'木を切って枝を集める'},
+  watering:{name:'ジョウロ',icon:'watering',price:600,desc:'花に水をやって交配させる'},
+  slingshot:{name:'パチンコ',icon:'slingshot',price:1000,desc:'風船プレゼントを落とす'},
+};
+const TOOL_ORDER=['rod','net','shovel','axe','watering','slingshot'];
 const FURNITURE = {
   chair:{name:'まるいす',icon:'🪑',price:600},
   table:{name:'きのテーブル',icon:'🟫',price:900},
@@ -57,6 +169,10 @@ const FURNITURE = {
   shelf:{name:'ほんだな',icon:'📚',price:1500},
   bed:{name:'ふかふかベッド',icon:'🛏️',price:2000},
   tv:{name:'ちいさなテレビ',icon:'📺',price:1800},
+  sofa:{name:'まるソファ',icon:'🛋️',price:2400},
+  piano:{name:'ちいさなピアノ',icon:'🎹',price:5200},
+  aquarium:{name:'すいそう',icon:'🐠',price:2800},
+  fireplace:{name:'だんろ',icon:'🔥',price:3600},
 };
 const WALLPAPERS = [
   {name:'クリーム',color:0xf6e3c2,pattern:'dot'},{name:'そらいろ',color:0xbfe0f2,pattern:'stripe'},
@@ -104,11 +220,57 @@ const DEFAULT_SAVE = {
   // 導入（本家式）で決まるもの
   playerName:'', villageName:'', gender:'boy', face:0, hairColor:0x6e4f33,
   iris:0x5a3a22, skin:0xffd9b3, loan:0, tentSpot:-1, introDone:false, birthday:'',
+  // フェーズ1拡張（v2）
+  saveVersion:2, tools:{}, tool:null, houseLevel:0, museum:{},
+  flowers:null, flowerDay:'', plantedTrees:[], choppedDay:'', chopped:[],
+  buriedDay:'', buriedDug:[], bgmVol:35, seVol:80, balloonDay:'',
+  // フェーズ2（v3）
+  quests:{}, letters:[], sentLetters:[], clothing:{owned:[],shirt:null,hat:undefined,hairStyle:null},
+  savings:0, ordinance:null, publicWorks:{built:{},donated:{}},
+  achievements:{}, stats:{}, weatherMode:'auto', weatherOverride:'sunny',
+  seasonMode:'auto', seasonOverride:'spring', boardPosts:[], islandCoins:0,
+  residentSwap:{}, movedOut:{}, guestFriend:{}, birthdayGiftDay:{}, dailyDay:'',
+  dexCount:{}, eventDay:'', contestBest:0,
 };
 let S = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-let HAS_SAVE=false;
+let HAS_SAVE=false, RAW_SAVE_VERSION=0;
 try{ const raw=localStorage.getItem(SAVE_KEY);
-  if(raw){ S={...S,...JSON.parse(raw)}; HAS_SAVE=!!S.started; } }catch(e){}
+  if(raw){ const parsed=JSON.parse(raw); RAW_SAVE_VERSION=parsed.saveVersion||0;
+    S={...S,...parsed}; HAS_SAVE=!!S.started; } }catch(e){}
+/* セーブ移行: 旧セーブの名前・村名・見た目・所持金・家具はそのまま引き継ぐ */
+(function migrateSave(){
+  const wasV1=!(RAW_SAVE_VERSION>=2);
+  if(!S.tools||typeof S.tools!=='object') S.tools={};
+  if(wasV1&&S.started){
+    // 旧版で無料だった釣り・虫とり・掘削は道具として付与して遊びを止めない
+    S.tools.rod=S.tools.net=S.tools.shovel=true;
+    if(S.introDone&&!S.loan) S.houseLevel=Math.max(S.houseLevel||0,1);
+  }
+  if(!S.museum||typeof S.museum!=='object') S.museum={};
+  if(!Array.isArray(S.plantedTrees)) S.plantedTrees=[];
+  if(!Array.isArray(S.chopped)) S.chopped=[];
+  if(!Array.isArray(S.buriedDug)) S.buriedDug=[];
+  if(typeof S.bgmVol!=='number') S.bgmVol=35;
+  if(typeof S.seVol!=='number') S.seVol=80;
+  if(S.tool&&!S.tools[S.tool]) S.tool=null;
+  // 旧座標は新区画でもそのまま有効。範囲外だけ丸める
+  if(Array.isArray(S.pos)){
+    S.pos[0]=clamp(S.pos[0]||0,-43,43);
+    S.pos[1]=clamp(S.pos[1]??10,-43,17);
+  }
+  // v2→v3移行: フェーズ2の器を用意（既存の名前・所持金・家具・図鑑はそのまま）
+  const def=JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  ['quests','letters','sentLetters','clothing','publicWorks','achievements','stats',
+   'boardPosts','residentSwap','movedOut','guestFriend','birthdayGiftDay','dexCount']
+   .forEach(k=>{ if(S[k]===undefined||S[k]===null) S[k]=def[k]; });
+  if(!S.clothing.owned) S.clothing.owned=[];
+  if(!S.publicWorks.built) S.publicWorks={built:{},donated:{}};
+  if(typeof S.savings!=='number') S.savings=0;
+  if(typeof S.islandCoins!=='number') S.islandCoins=0;
+  if(!S.weatherMode) S.weatherMode='auto';
+  if(!S.seasonMode) S.seasonMode='auto';
+  S.saveVersion=3;
+})();
 const playerName=()=>S.playerName||'むらびと';
 const villageName=()=>S.villageName||'うみかぜ村';
 let saveTimer=null;
@@ -129,6 +291,75 @@ function phaseOf(h){
   if(h>=16&&h<18.5) return {key:'evening',label:'ゆうがた',icon:'sunset'};
   return {key:'night',label:'よる',icon:'moon'};
 }
+/* 季節・天気（現実日付連動＋設定で変更可。天気は日付シードで決定的: expansion-research #1） */
+function gameMonth(){
+  if(S.seasonMode==='fixed') return {spring:4,summer:7,autumn:10,winter:1}[S.seasonOverride]||4;
+  return new Date().getMonth()+1;
+}
+function seasonOf(){
+  if(S.seasonMode==='fixed') return S.seasonOverride||'spring';
+  const m=new Date().getMonth()+1;
+  return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter';
+}
+const SEASON_LABEL={spring:'はる',summer:'なつ',autumn:'あき',winter:'ふゆ'};
+const WEATHER_LABEL={sunny:'はれ',cloudy:'くもり',rain:'あめ',snow:'ゆき'};
+function dateSeed(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; }
+function weatherOf(){
+  if(S.weatherMode==='fixed') return S.weatherOverride||'sunny';
+  const r=dateSeed(todayStr()+'weather'), season=seasonOf();
+  if(season==='winter') return r<0.34?'snow':r<0.55?'cloudy':'sunny';
+  if(season==='summer') return r<0.22?'rain':r<0.42?'cloudy':'sunny';
+  return r<0.26?'rain':r<0.48?'cloudy':'sunny';
+}
+function hourIn(h,range){
+  if(!range) return true;
+  const [a,b]=range;
+  return a<=b?(h>=a&&h<b):(h>=a||h<b);
+}
+function speciesAvailable(id){
+  const m=SPECIES[id]; if(!m) return true;
+  if(m.months&&!m.months.includes(gameMonth())) return false;
+  if(!hourIn(gameHour(),m.hours)) return false;
+  return true;
+}
+function speciesWeight(id){
+  const m=SPECIES[id]||{}; let w=m.w||10;
+  const wth=weatherOf();
+  if(wth==='rain'&&m.rain) w*=m.rain;
+  if(wth==='snow') w*=0.55;
+  if(S.ordinance==='beauty'&&ITEMS[id]&&ITEMS[id].kind==='bug') w*=1.15;
+  return w;
+}
+function pickSpecies(ids){
+  const avail=ids.filter(speciesAvailable);
+  const pool=avail.length?avail:ids;
+  let total=pool.reduce((a,id)=>a+speciesWeight(id),0), r=rand(total);
+  for(const id of pool){ if((r-=speciesWeight(id))<=0) return id; }
+  return pool[0];
+}
+function addStat(key,n=1){
+  S.stats[key]=(S.stats[key]||0)+n;
+  checkAchievements();
+}
+function checkAchievements(){
+  if(typeof toast!=='function') return;
+  const vals={fish:S.stats.fish||0,bug:S.stats.bug||0,donate:S.stats.donate||0,
+    quest:S.stats.quest||0,letter:S.stats.letter||0,earned:S.stats.earned||0,
+    works:Object.keys(S.publicWorks.built||{}).length,island:S.stats.island||0,
+    friendship:Object.values(S.friendship||{}).reduce((a,b)=>a+b,0),
+    flowers:(S.flowers||[]).length,
+    fishDex:Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='fish'&&S.dex[id]).length,
+    bugDex:Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='bug'&&S.dex[id]).length};
+  ACHIEVEMENTS.forEach(([id,name,key,need])=>{
+    if(!S.achievements[id]&&(vals[key]||0)>=need){
+      S.achievements[id]=todayStr();
+      const reward=1000;
+      S.money+=reward; if(typeof updateMoney==='function') updateMoney();
+      setTimeout(()=>toast(`バッジ「${name}」を手に入れた！ お祝い ${reward} コイン`,3600),800);
+    }
+  });
+  save();
+}
 
 /* ---------- サウンド（フリー素材BGM/SE＋どうぶつ語ボイス） ----------
    BGM/SE出典は docs/graphics-research.md クレジット表と README 参照。
@@ -136,9 +367,15 @@ function phaseOf(h){
 const AudioSys = {
   ctx:null, master:null, bgmTimer:null, bgmStep:0, muted:false,
   buffers:{}, bgmNodes:{}, bgmKey:null, voice:null,
-  BGM_FILES:{morning:'assets/audio/bgm_morning.ogg',day:'assets/audio/bgm_day.ogg',
+  // 新BGM素材（bgm2_*）が届いていれば優先し、無ければ従来素材へフォールバック
+  BGM_FILES:{morning:'assets/audio/bgm2_morning.ogg',day:'assets/audio/bgm2_day.ogg',
+    evening:'assets/audio/bgm2_evening.ogg',night:'assets/audio/bgm2_night.ogg',
+    shop:'assets/audio/bgm2_shop.ogg',indoor:'assets/audio/bgm2_indoor.ogg',
+    museum:'assets/audio/bgm2_museum.ogg'},
+  BGM_FALLBACK:{morning:'assets/audio/bgm_morning.ogg',day:'assets/audio/bgm_day.ogg',
     evening:'assets/audio/bgm_evening.ogg',night:'assets/audio/bgm_night.ogg',
-    shop:'assets/audio/bgm_shop.ogg',indoor:'assets/audio/bgm_morning.ogg'},
+    shop:'assets/audio/bgm_shop.ogg',indoor:'assets/audio/bgm_morning.ogg',
+    museum:'assets/audio/bgm_morning.ogg'},
   SE_FILES:{coin:'assets/audio/se_coin.ogg',jingle:'assets/audio/se_jingle.ogg',
     pop:'assets/audio/se_pop.ogg',door:'assets/audio/se_door.ogg',
     step:'assets/audio/se_step.ogg',talk:'assets/audio/se_talk.ogg'},
@@ -149,12 +386,27 @@ const AudioSys = {
     this.master=this.ctx.createGain(); this.master.gain.value=0.9;
     const comp=this.ctx.createDynamicsCompressor();
     this.master.connect(comp); comp.connect(this.ctx.destination);
-    this.bgmGain=this.ctx.createGain(); this.bgmGain.gain.value=0.34; this.bgmGain.connect(this.master);
-    this.seGain=this.ctx.createGain(); this.seGain.gain.value=0.8; this.seGain.connect(this.master);
+    // BGMは「禍々しくうるさい」指摘を受けて大幅に下げた（既定35%・夜はさらに半分）
+    this.bgmGain=this.ctx.createGain(); this.bgmGain.connect(this.master);
+    this.seGain=this.ctx.createGain(); this.seGain.connect(this.master);
+    this.applyVolumes();
     this.voice=new VoiceEngine(()=>this.ctx,()=>this.seGain);
     this.voice.loadBank();
     this.loadSE();
     this.startAmbience(); this.startBgmFiles();
+  },
+  applyVolumes(){
+    if(!this.ctx) return;
+    const bgm=clamp((S.bgmVol??35)/100,0,1), se=clamp((S.seVol??80)/100,0,1);
+    this.bgmGain.gain.setTargetAtTime(0.6*Math.pow(bgm,1.5),this.ctx.currentTime,0.15);
+    this.seGain.gain.setTargetAtTime(0.9*se,this.ctx.currentTime,0.05);
+  },
+  bgmLevel(key){
+    if(this.muted) return 0;
+    // 調査担当の推奨ゲイン（docs/expansion-research.md）。夜曲自体も最も静かに統一済み
+    if(key==='night') return 0.5;
+    if(key==='indoor'||key==='shop'||key==='museum') return 0.55;
+    return 0.6;
   },
   async loadBuffer(url){
     if(this.buffers[url]) return this.buffers[url];
@@ -177,17 +429,20 @@ const AudioSys = {
   startBgmFiles(){
     const check=async()=>{
       if(!this.ctx) return;
-      const key=(typeof ui!=='undefined'&&ui.panelKind==='shop')?'shop'
+      const key=(typeof ui!=='undefined'&&ui.inside==='shop')?'shop'
+        :(typeof ui!=='undefined'&&ui.inside==='museum')?'museum'
         :(typeof ui!=='undefined'&&ui.inside)?'indoor':phaseOf(gameHour()).key;
       if(key!==this.bgmKey && !document.hidden){
         try{
-          const buf=await this.loadBuffer(this.BGM_FILES[key]);
+          let buf;
+          try{ buf=await this.loadBuffer(this.BGM_FILES[key]); }
+          catch(e){ buf=await this.loadBuffer(this.BGM_FALLBACK[key]); }
           if(this.bgmKey===key) return;
           const src=this.ctx.createBufferSource(); src.buffer=buf; src.loop=true;
           const g=this.ctx.createGain(); g.gain.value=0;
           src.connect(g); g.connect(this.bgmGain); src.start();
           const t=this.ctx.currentTime;
-          g.gain.linearRampToValueAtTime(this.muted?0:0.85,t+2.2);
+          g.gain.linearRampToValueAtTime(this.bgmLevel(key),t+2.2);
           Object.entries(this.bgmNodes).forEach(([k,node])=>{
             node.gain.gain.cancelScheduledValues(t);
             node.gain.gain.setValueAtTime(node.gain.gain.value,t);
@@ -201,9 +456,9 @@ const AudioSys = {
           if(!this.bgmTimer) this.startBgm(); // 素材が読めない環境はシンセで代替
         }
       }
-      // ミュート切替に追随
+      // ミュート・夜の静けさに追随
       const node=this.bgmNodes[this.bgmKey];
-      if(node) node.gain.gain.setTargetAtTime(this.muted?0:0.85,this.ctx.currentTime,0.3);
+      if(node) node.gain.gain.setTargetAtTime(this.bgmLevel(this.bgmKey),this.ctx.currentTime,0.6);
       setTimeout(check,2500);
     };
     check();
@@ -252,6 +507,12 @@ const AudioSys = {
   swing(){ this.noise(0.18,0.16,2200,0,'bandpass'); },
   dig(){ this.noise(0.16,0.2,380); this.tone(120,0.14,'sine',0.14,0,70); },
   shakeTree(){ this.noise(0.5,0.14,3000,0,'highpass'); },
+  chop(){ this.noise(0.09,0.3,900); this.tone(150,0.12,'triangle',0.22,0,80); },
+  waterPour(){ this.noise(0.55,0.1,2600,0,'bandpass'); this.noise(0.4,0.06,4200,0.08,'highpass'); },
+  shoot(){ this.tone(900,0.16,'square',0.07,0,240); this.noise(0.1,0.08,3000,0,'bandpass'); },
+  balloonPop(){ this.noise(0.12,0.28,1800); this.tone(520,0.18,'sine',0.14,0,180); },
+  equip(){ this.pop(); this.tone(880,0.1,'triangle',0.1,0.05,1180); },
+  thud(){ this.tone(95,0.18,'sine',0.2,0,55); this.noise(0.12,0.12,420); },
   door(){
     if(!this.playFile(this.SE_FILES.door,0.8)){
       this.tone(392,0.16,'triangle',0.16); this.tone(587,0.24,'triangle',0.16,0.12);
@@ -396,16 +657,20 @@ resize();
 const bendUniform={value:0}; // フォーカスZ
 const bendAmtUniform={value:1}; // 室内では0
 const timeUniform={value:0};
+const playerPosUniform={value:new THREE.Vector3(0,0,10)}; // 草の押し分け用
+let ISLAND_ON=false; // 南の島にいるか（ui定義前から参照するため）
 /* 全マテリアル共通の質感強化:
    地面湾曲 + ワールド座標ノイズの微細な色むら + 柔らかいリムライト（粘土の縁の光）
    参考技法: toon/rim shader事例（docs/graphics-research.md）を自前実装 */
 function bendify(mat,opts={}){
   const detail=opts.detail??0.055, rim=opts.rim??0.16, wind=opts.wind??0;
+  const groundDetail=opts.groundDetail?1:0;
   mat.onBeforeCompile=sh=>{
     sh.uniforms.uFocusZ=bendUniform;
     sh.uniforms.uBendAmt=bendAmtUniform;
     sh.uniforms.uTime=timeUniform;
-    sh.vertexShader=('uniform float uFocusZ;\nuniform float uBendAmt;\nuniform float uTime;\n'+
+    sh.uniforms.uPlayer=playerPosUniform;
+    sh.vertexShader=('uniform float uFocusZ;\nuniform float uBendAmt;\nuniform float uTime;\nuniform vec3 uPlayer;\n'+
       'varying vec3 vWPos;\nvarying vec3 vWNormal;\n'+sh.vertexShader)
       .replace('#include <beginnormal_vertex>',
         `#include <beginnormal_vertex>
@@ -418,6 +683,18 @@ function bendify(mat,opts={}){
            float bendK = smoothstep(0.0, 0.85, transformed.y) * ${wind.toFixed(3)};
            transformed.x += sway * bendK;
            transformed.z += cos(uTime*1.5 + ip.z*0.9) * bendK * 0.6;
+           // 草の押し分け（boona13 threejs-grass-water-shaders の push field 技法を自前実装）
+           vec2 away = ip.xz - uPlayer.xz;
+           float pd = length(away);
+           float push = smoothstep(1.25, 0.15, pd) * 0.85;
+           if(push > 0.001){
+             vec3 wpush = vec3(away.x / max(pd, 0.05), 0.0, away.y / max(pd, 0.05)) * push;
+             vec3 lpush = transpose(mat3(instanceMatrix)) * wpush;
+             float pk = smoothstep(0.0, 0.85, transformed.y);
+             transformed.x += lpush.x * pk;
+             transformed.z += lpush.z * pk;
+             transformed.y -= push * 0.32 * pk;
+           }
          }`:''}
          vec4 wp4 = modelMatrix * vec4(transformed,1.0);
          #ifdef USE_INSTANCING
@@ -434,6 +711,16 @@ function bendify(mat,opts={}){
            float n1 = fract(sin(dot(floor(np), vec2(127.1,311.7))) * 43758.5453);
            float n2 = fract(sin(dot(floor(np*3.7), vec2(269.5,183.3))) * 28001.8384);
            diffuseColor.rgb *= 1.0 + (n1 - 0.5) * ${detail.toFixed(3)} + (n2 - 0.5) * ${(detail*0.6).toFixed(3)};
+           ${groundDetail?`
+           // 地面の近景ディテール: ワールド座標タイルで草の斑点を重ね、単位解像度を補う
+           vec2 gp = vWPos.xz * 7.0;
+           float g1 = fract(sin(dot(floor(gp), vec2(127.1,311.7))) * 43758.5453);
+           vec2 gp2 = vWPos.xz * 23.0;
+           float g2 = fract(sin(dot(floor(gp2), vec2(269.5,183.3))) * 28001.8384);
+           float tri = step(0.82, fract((vWPos.x + vWPos.z) * 0.9)) * step(0.82, fract((vWPos.x - vWPos.z) * 0.9));
+           diffuseColor.rgb *= 1.0 + (g1 - 0.5) * 0.13 + (g2 - 0.5) * 0.09 + tri * 0.045;
+           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82,1.06,0.78), step(0.93,g2)*0.5);
+           `:''}
          }`)
       .replace('#include <opaque_fragment>',
         `{
@@ -443,7 +730,7 @@ function bendify(mat,opts={}){
          }
          #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey=()=>'bend'+detail+'_'+rim+'_'+wind;
+  mat.customProgramCacheKey=()=>'bend'+detail+'_'+rim+'_'+wind+'_'+groundDetail;
   return mat;
 }
 const matCache={};
@@ -475,8 +762,8 @@ function mesh(geo,mat,x=0,y=0,z=0,shadow=true){
   if(shadow){ m.castShadow=true; m.receiveShadow=true; }
   return m;
 }
-const SPHERE=new THREE.SphereGeometry(1,16,12);
-const SPHERE_LOW=new THREE.SphereGeometry(1,10,8);
+const SPHERE=new THREE.SphereGeometry(1,13,10);
+const SPHERE_LOW=new THREE.SphereGeometry(1,9,7);
 const BOX=new THREE.BoxGeometry(1,1,1);
 const CYL=new THREE.CylinderGeometry(1,1,1,12);
 function ball(mat,sx,sy,sz,x,y,z){
@@ -585,7 +872,15 @@ const cloudMats=[];
 }
 
 /* ---------- 村の地形 ---------- */
-const WORLD={minX:-26,maxX:26,minZ:-30,maxZ:24};
+/* フェーズ1: 歩行可能範囲 52×47 → 88×61（面積約2.2倍）＋室内9棟 */
+const WORLD={minX:-44,maxX:44,minZ:-44,maxZ:24};
+/* 北の丘の高台（見た目と歩行高さを一致させる）。坂は本通りと東の展望路 */
+function groundY(x,z){
+  if(z>=-30) return 0;
+  const ramp=clamp((-30-z)/7,0,1);
+  const onPath=Math.abs(x)<3.2||Math.abs(z+34)<2.6||x>18;
+  return (onPath?ramp:clamp((-31.5-z)/3.5,0,1))*2.1;
+}
 const colliders=[]; // {x,z,r}
 function addCollider(x,z,r){ colliders.push({x,z,r}); }
 const worldGroup=new THREE.Group(); scene.add(worldGroup);
@@ -611,16 +906,15 @@ function groundColor(x,z){
   return c;
 }
 {
-  const geo=new THREE.PlaneGeometry(90,95,96,96);
+  const geo=new THREE.PlaneGeometry(176,150,128,110);
   geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position;
   for(let i=0;i<pos.count;i++){
-    const x=pos.getX(i), z=pos.getZ(i)-4;
+    const x=pos.getX(i), z=pos.getZ(i)-12;
     pos.setZ(i,z);
-    // 北の丘をなだらかに盛る（見た目のみ、歩行は平面判定）
-    let y=0;
-    if(z<-24) y=Math.min(2.6,(-24-z)*0.22);
-    if(Math.abs(x)>27) y+=(Math.abs(x)-27)*0.10;
+    let y=groundY(x,z);
+    if(z<-44) y+=Math.min(3.2,(-44-z)*0.14);          // 村境の山なみ
+    if(Math.abs(x)>45) y+=(Math.abs(x)-45)*0.09;      // 左右の丘
     if(z>18.2) y-=(z-18.2)*0.16; // 海へ沈む砂浜
     pos.setY(i,y);
   }
@@ -628,7 +922,8 @@ function groundColor(x,z){
   const gtex=groundTexture();
   const ground=new THREE.Mesh(geo,bendify(new THREE.MeshStandardMaterial({
     map:gtex,bumpMap:gtex,bumpScale:0.55,roughness:0.98,
-  }),{detail:0.028,rim:0.05}));
+  }),{detail:0.028,rim:0.05,groundDetail:true}));
+  window.__groundMat=ground.material;
   ground.receiveShadow=true; worldGroup.add(ground);
 }
 /* 海（南）＋ 川（北）＋ 池 */
@@ -662,7 +957,9 @@ function waterMat(kind=0){
         if(uKind<0.5) shore=vWp.z-17.35;
         else if(uKind<1.5) shore=1.95-abs(vWp.z+20.5);
         else if(uKind<2.5) shore=4.65-length(vWp.xz-vec2(-17.0,10.0));
-        else shore=9.0;
+        else if(uKind<3.5) shore=9.0;
+        else if(uKind<4.5) shore=5.1-length(vWp.xz-vec2(-34.0,6.0));
+        else shore=2.0-abs(vWp.x-24.0);
         float shallowK=1.0-smoothstep(0.0,3.2,shore);
         vec3 col=mix(uDeep,uShallow,clamp(0.22+n1*0.42+shallowK*0.5,0.0,1.0));
         // コースティクス風の光の網
@@ -687,35 +984,85 @@ function waterMat(kind=0){
       }`});
 }
 {
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(150,48,48,16),waterMat(0));
-  sea.rotation.x=-Math.PI/2; sea.position.set(0,0.02,40); worldGroup.add(sea);
-  const river=new THREE.Mesh(new THREE.PlaneGeometry(76,4.1,48,4),waterMat(1));
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(220,52,48,16),waterMat(0));
+  sea.rotation.x=-Math.PI/2; sea.position.set(0,0.02,42); worldGroup.add(sea);
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(120,4.1,64,4),waterMat(1));
   river.rotation.x=-Math.PI/2; river.position.set(0,0.04,-20.5); worldGroup.add(river);
+  const branch=new THREE.Mesh(new THREE.PlaneGeometry(4.3,21,4,32),waterMat(5));
+  branch.rotation.x=-Math.PI/2; branch.position.set(24,0.05,-29.5); worldGroup.add(branch);
   const pond=new THREE.Mesh(new THREE.CircleGeometry(4.65,44),waterMat(2));
   pond.rotation.x=-Math.PI/2; pond.position.set(-17,0.04,10); worldGroup.add(pond);
+  const pond2=new THREE.Mesh(new THREE.CircleGeometry(5.1,44),waterMat(4));
+  pond2.rotation.x=-Math.PI/2; pond2.position.set(-34,0.04,6); worldGroup.add(pond2);
   // 池のふち
-  const rim=mesh(new THREE.TorusGeometry(4.6,0.32,10,40),clay(0xdcc794),-17,0.05,10);
-  rim.rotation.x=Math.PI/2; rim.scale.z=0.45; worldGroup.add(rim);
-}
-/* 橋 */
-{
-  const g=new THREE.Group(); const wood=clay(0xa9743f), wood2=clay(0xc08a4e);
+  [[-17,10,4.6],[-34,6,5.05]].forEach(([px,pz,pr])=>{
+    const rim=mesh(new THREE.TorusGeometry(pr,0.32,10,44),clay(0xdcc794),px,0.05,pz);
+    rim.rotation.x=Math.PI/2; rim.scale.z=0.45; worldGroup.add(rim);
+  });
+  // 滝（北の丘から支流へ）: 半透明の帯＋水しぶきの白い泡
+  const fallMat=new THREE.MeshStandardMaterial({color:0xbfe9f7,transparent:true,opacity:0.72,
+    roughness:0.15,emissive:0x6fb8d8,emissiveIntensity:0.35,side:THREE.DoubleSide});
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(3.4,4.6,1,8),fallMat);
+  fall.position.set(24,1.55,-39.6); fall.rotation.x=0.32; worldGroup.add(fall);
+  const fall2=fall.clone(); fall2.position.set(24,0.9,-38.9); fall2.scale.set(0.72,0.62,1);
+  worldGroup.add(fall2);
   for(let i=0;i<9;i++){
-    const t=i/8, z=lerp(-23,-18,t), y=Math.sin(t*Math.PI)*0.85;
+    const foam=ball(clay(0xffffff),rand(0.4,0.8),0.22,rand(0.4,0.7),
+      24+rand(-1.5,1.5),0.16,-38.2+rand(-0.7,0.7));
+    foam.castShadow=false; worldGroup.add(foam);
+  }
+  // 崖の岩肌（北の高台の縁）
+  for(let x=-42;x<=42;x+=3.4){
+    if(Math.abs(x)<4||x>19) continue;
+    const rock=mesh(lumpy(new THREE.DodecahedronGeometry(rand(1.2,1.9),1),0.09,x),
+      clay(0x9a8a76),x+rand(-0.6,0.6),0.75,-30.6+rand(-0.4,0.4));
+    rock.scale.y=0.95; rock.rotation.y=rand(TAU); worldGroup.add(rock);
+  }
+}
+/* 橋（本川3本＋支流1本）と桟橋 */
+const BRIDGES=[{x:0,z:-20.5,vertical:true},{x:-28,z:-20.5,vertical:true},
+  {x:31,z:-20.5,vertical:true},{x:24,z:-28,vertical:false}];
+function makeBridge(bx,bz,vertical){
+  const g=new THREE.Group(); g.position.set(bx,0,bz);
+  if(!vertical) g.rotation.y=Math.PI/2;
+  const wood=clay(0xa9743f), wood2=clay(0xc08a4e);
+  for(let i=0;i<9;i++){
+    const t=i/8, z=lerp(-2.5,2.5,t), y=Math.sin(t*Math.PI)*0.85;
     const plank=box(i%2?wood:wood2,3.4,0.22,0.72,0,y+0.25,z);
     plank.rotation.x=Math.cos(t*Math.PI)*-0.42; g.add(plank);
   }
   [-1.75,1.75].forEach(x=>{
     for(let i=0;i<5;i++){ const t=i/4;
-      g.add(cyl(wood,0.11,1.0,x,Math.sin(t*Math.PI)*0.85+0.75,lerp(-22.8,-18.2,t))); }
-    const rail=box(wood2,0.16,0.16,5.4,x,1.55,-20.5); g.add(rail);
+      g.add(cyl(wood,0.11,1.0,x,Math.sin(t*Math.PI)*0.85+0.75,lerp(-2.3,2.3,t))); }
+    g.add(box(wood2,0.16,0.16,5.4,x,1.55,0));
   });
   worldGroup.add(g);
 }
+BRIDGES.forEach(b=>makeBridge(b.x,b.z,b.vertical));
+/* 桟橋（東の浜から海へ。先で釣りができる） */
+{
+  const g=new THREE.Group(); g.position.set(31,0,19.5);
+  for(let i=0;i<8;i++) g.add(box(i%2?clay(0xa9743f):clay(0xc08a4e),3.0,0.18,0.85,0,0.42,-2.6+i*0.92));
+  [-1.35,1.35].forEach(x=>{ for(let i=0;i<4;i++)
+    g.add(cyl(clay(0x8a5a38),0.13,1.1,x,-0.1,-2.4+i*2.1)); });
+  g.add(box(clay(0xc08a4e),0.14,0.14,6.6,-1.45,1.05,0.6));
+  g.add(box(clay(0xc08a4e),0.14,0.14,6.6,1.45,1.05,0.6));
+  worldGroup.add(g);
+}
+function onBridge(x,z){
+  return BRIDGES.some(b=>b.vertical
+    ? Math.abs(x-b.x)<=2.1&&Math.abs(z-b.z)<2.7
+    : Math.abs(z-b.z)<=2.1&&Math.abs(x-b.x)<2.7);
+}
+function onPier(x,z){ return Math.abs(x-31)<=1.7&&z>16.4&&z<23.4; }
 function isWater(x,z){
+  if(ISLAND_ON) return Math.hypot(x-0,z-212)>14.6;
+  if(onBridge(x,z)||onPier(x,z)) return false;
   if(z>17.4) return true;                       // 海
-  if(Math.abs(z+20.5)<1.9 && Math.abs(x)>2.1) return true; // 川（橋以外）
+  if(Math.abs(z+20.5)<1.9) return true;         // 本川
+  if(Math.abs(x-24)<2.0&&z<-19&&z>-40) return true; // 東の支流
   if(Math.hypot(x+17,z-10)<4.7) return true;    // 池
+  if(Math.hypot(x+34,z-6)<5.15) return true;    // 西の池
   return false;
 }
 function nearWater(x,z){
@@ -726,8 +1073,10 @@ function nearWater(x,z){
 
 /* ---------- 木・果物 ---------- */
 const fruitTrees=[]; // {x,z,item,group,fruits:[mesh],hasFruit}
+const allTrees=[];   // {x,z,group,fruit,choppable,hits,felled}
 function makeTree(x,z,opts={}){
-  const g=new THREE.Group(); g.position.set(x,0,z);
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z);
+  if(opts.choppable) g.userData.noMerge=true;
   const trunk=mesh(lumpy(new THREE.CylinderGeometry(0.3,0.52,2.5,14,4),0.05,x),barkMat(),0,1.22,0);
   trunk.rotation.z=rand(-0.045,0.045); g.add(trunk);
   // 根の張り出し
@@ -759,7 +1108,7 @@ function makeTree(x,z,opts={}){
       const a=i/blobs*TAU+rand(0.7), r=i===0?0:rand(0.75,1.35);
       const b=ball(i%2?lm1:lm2,rand(1.05,1.55),rand(0.92,1.3),rand(1.05,1.55),
         Math.cos(a)*r,3.25+rand(-0.3,0.7)+(i===0?0.62:0),Math.sin(a)*r);
-      b.geometry=lumpy(new THREE.SphereGeometry(1,18,13),0.075,x*3+i*7);
+      b.geometry=lumpy(new THREE.SphereGeometry(1,13,10),0.075,x*3+i*7);
       g.add(b);
     }
     // 木漏れ日の明るい葉クラスタ
@@ -771,14 +1120,16 @@ function makeTree(x,z,opts={}){
     }
   }
   worldGroup.add(g); addCollider(x,z,0.55);
+  const treeRec={x,z,group:g,fruit:opts.fruit||null,choppable:!!opts.choppable,hits:0,felled:false,shakeT:0};
+  allTrees.push(treeRec);
   if(opts.fruit){
-    g.userData.noMerge=true;
+    // 幹・葉は静的結合し、実だけ個別に残す（ドローコール対策）
     const fruits=[];
     const fc=opts.fruit==='fruit_mikan'?0xf58a2a:opts.fruit==='fruit_ringo'?0xe5453c:0xf6a8bc;
     const fruitMat=bendify(new THREE.MeshStandardMaterial({color:fc,roughness:0.32}),{rim:0.3,detail:0.02});
     for(let i=0;i<3;i++){
       const a=rand(TAU);
-      const fg=new THREE.Group();
+      const fg=new THREE.Group(); fg.userData.noMerge=true;
       fg.position.set(Math.cos(a)*1.5,rand(2.35,3.15),Math.sin(a)*1.5);
       const f=ball(fruitMat,0.27,0.26,0.27,0,0,0); fg.add(f);
       fg.add(cyl(clay(0x6e4f33),0.035,0.22,0,0.3,0));
@@ -787,7 +1138,8 @@ function makeTree(x,z,opts={}){
         0.07,0.1,0.04,-0.11,0.12,0.22); hl.castShadow=false; fg.add(hl);
       g.add(fg); fruits.push(fg);
     }
-    fruitTrees.push({x,z,item:opts.fruit,group:g,fruits,hasFruit:true,shakeT:0});
+    const ft={x,z,item:opts.fruit,group:g,fruits,hasFruit:true,shakeT:0};
+    fruitTrees.push(ft); treeRec.fruitTree=ft;
   }
   return g;
 }
@@ -800,6 +1152,21 @@ treeSpots.forEach(([x,z],i)=>{
   const fruit=i%3===0?pick(['fruit_mikan','fruit_ringo','fruit_momo']):null;
   makeTree(x+rand(-0.7,0.7),z+rand(-0.7,0.7),{fruit,pine:i%5===4});
 });
+/* 新区画の木: 西の森（針葉樹中心・斧で切れる木あり）／東の果樹園／北の丘 */
+const westForest=[[-38,-14],[-33,-15],[-41,-8],[-36,-3],[-42,2],[-39,11],[-31,13],[-42,14],
+  [-30,-12],[-37,-17],[-26,9],[-25,-15]];
+westForest.forEach(([x,z],i)=>{
+  makeTree(x+rand(-0.6,0.6),z+rand(-0.6,0.6),
+    {pine:i%3!==2,choppable:i%2===0,fruit:i===5?'fruit_ringo':null});
+});
+const orchard=[[36,1],[40,1],[36,-2.5],[40,-2.5],[38,12.5],[42,8],[34,13.5],[41,14]];
+orchard.forEach(([x,z],i)=>{
+  makeTree(x,z,{fruit:['fruit_mikan','fruit_ringo','fruit_momo'][i%3]});
+});
+const eastTrees=[[27,8],[42,-13],[38,-15],[27,-14],[42,3]];
+eastTrees.forEach(([x,z],i)=>makeTree(x,z,{pine:i%2===0,choppable:i===1}));
+const hillTrees=[[-14,-36],[-8,-40],[8,-39],[14,-36],[-20,-38],[18,-41],[-4,-42],[6,-34.5]];
+hillTrees.forEach(([x,z],i)=>makeTree(x,z,{pine:i%3===0,choppable:i===2}));
 /* 丘の上の大木（シンボルツリー） */
 {
   const g=makeTree(0,-27.5,{});
@@ -809,23 +1176,23 @@ treeSpots.forEach(([x,z],i)=>{
 {
   const dummy=new THREE.Object3D(), col=new THREE.Color();
   const onGrass=(x,z)=>!isWater(x,z)&&z<15.2&&Math.hypot(x,z-2)>6.3&&
-    !(Math.abs(x)<2.1&&z>-24&&z<17)&&!(Math.abs(z+7)<1.9&&Math.abs(x)<19)&&
-    !(Math.abs(z-4)<1.8&&Math.abs(x)<19);
+    !(Math.abs(x)<2.1&&z>-38&&z<17)&&!(Math.abs(z+7)<1.9&&Math.abs(x)<43)&&
+    !(Math.abs(z-4)<1.8&&Math.abs(x)<43)&&!(Math.abs(x+28)<1.8&&z>-18&&z<15)&&
+    !(Math.abs(x-31)<1.8&&z>-18&&z<15);
   // 草: 2枚交差クワッド＋アルファ草テクスチャ、頂点シェーダで風に揺れる
   const quad1=new THREE.PlaneGeometry(0.85,0.62); quad1.translate(0,0.3,0);
   const quad2=quad1.clone(); quad2.rotateY(Math.PI/2);
   const bladeGeo=mergeGeos([quad1,quad2]);
-  const GRASS_N=6500;
+  const GRASS_N=11500;
   const grassMat=bendify(new THREE.MeshStandardMaterial({
     map:grassBladeTexture(),alphaTest:0.42,side:THREE.DoubleSide,roughness:1,
   }),{wind:0.09,detail:0.02,rim:0.3});
   const grass=new THREE.InstancedMesh(bladeGeo,grassMat,GRASS_N);
   let placed=0,guard=0;
-  while(placed<GRASS_N&&guard++<90000){
-    // 村の中心ほど濃く
-    const x=rand(-28,28),z=rand(-29,16);
+  while(placed<GRASS_N&&guard++<160000){
+    const x=rand(-44,44),z=rand(-43,16);
     if(!onGrass(x,z)) continue;
-    dummy.position.set(x,0,z);
+    dummy.position.set(x,groundY(x,z),z);
     dummy.rotation.set(0,rand(TAU),0);
     const s=rand(0.65,1.2); dummy.scale.set(s,s*rand(0.7,1.05),s);
     dummy.updateMatrix();
@@ -839,35 +1206,37 @@ treeSpots.forEach(([x,z],i)=>{
   worldGroup.add(grass);
 
   // 花: 花びら5枚＋中心＋茎＋葉を別インスタンスで
-  const FLOWER_N=340;
-  const petalGeo=new THREE.SphereGeometry(1,10,7); petalGeo.scale(0.13,0.045,0.19);
+  const FLOWER_N=620;
+  const petalGeo=new THREE.SphereGeometry(1,7,5); petalGeo.scale(0.13,0.045,0.19);
   const petals=new THREE.InstancedMesh(petalGeo,
     bendify(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.75}),{rim:0.25,detail:0.02}),FLOWER_N*5);
-  const centerGeo=new THREE.SphereGeometry(0.085,10,8); centerGeo.scale(1,0.62,1);
+  const centerGeo=new THREE.SphereGeometry(0.085,8,6); centerGeo.scale(1,0.62,1);
   const centers=new THREE.InstancedMesh(centerGeo,clay(0xffd94d),FLOWER_N);
   const stemGeo=new THREE.CylinderGeometry(0.028,0.042,0.42,6); stemGeo.translate(0,0.21,0);
   const stems=new THREE.InstancedMesh(stemGeo,clay(0x4f9e4d),FLOWER_N);
-  const leafGeo=new THREE.SphereGeometry(1,8,6); leafGeo.scale(0.16,0.04,0.09);
+  const leafGeo=new THREE.SphereGeometry(1,7,5); leafGeo.scale(0.16,0.04,0.09);
   const fleaves=new THREE.InstancedMesh(leafGeo,clay(0x5fb357),FLOWER_N*2);
   const petalCols=[0xff8fab,0xffd166,0xffffff,0xc39bd3,0xff6b6b,0x7fd4e8,0xffa8c5,0xf6e27a];
   placed=0; guard=0;
   while(placed<FLOWER_N&&guard++<20000){
     // 花壇の近くに寄せる
     let x,z;
-    if(Math.random()<0.45){
-      const bed=pick([[-6.5,11.8],[7.5,12.2],[-13,-1.6],[13,-3.4],[-15,8.6],[15,7.6],[-8,-10.4],[9,-11.4]]);
-      x=bed[0]+rand(-1.7,1.7); z=bed[1]+rand(-0.75,0.75);
-    }else{ x=rand(-25,25); z=rand(-26,15); }
+    if(Math.random()<0.55){
+      const bed=pick([[-6.5,11.8],[7.5,12.2],[-13,-1.6],[13,-3.4],[-15,8.6],[15,7.6],[-8,-10.4],[9,-11.4],
+        [36,8],[38,6],[34,10],[-34,-1],[31,-11],[-28,12]]);
+      x=bed[0]+rand(-2.6,2.6); z=bed[1]+rand(-1.4,1.4);
+    }else{ x=rand(-43,43); z=rand(-42,15); }
     if(!onGrass(x,z)&&Math.random()<0.7) continue;
     if(isWater(x,z)) continue;
+    const gy=groundY(x,z);
     const s=rand(0.85,1.45), rot=rand(TAU), pc=pick(petalCols);
-    dummy.position.set(x,0,z); dummy.rotation.set(0,rot,0); dummy.scale.set(s,s,s);
+    dummy.position.set(x,gy,z); dummy.rotation.set(0,rot,0); dummy.scale.set(s,s,s);
     dummy.updateMatrix(); stems.setMatrixAt(placed,dummy.matrix);
-    dummy.position.set(x,0.44*s,z); dummy.updateMatrix();
+    dummy.position.set(x,gy+0.44*s,z); dummy.updateMatrix();
     centers.setMatrixAt(placed,dummy.matrix);
     for(let k=0;k<5;k++){
       const a=rot+k/5*TAU;
-      dummy.position.set(x+Math.cos(a)*0.16*s,0.42*s,z+Math.sin(a)*0.16*s);
+      dummy.position.set(x+Math.cos(a)*0.16*s,gy+0.42*s,z+Math.sin(a)*0.16*s);
       dummy.rotation.set(0.35,-a+Math.PI/2,0);
       dummy.scale.set(s,s,s); dummy.updateMatrix();
       petals.setMatrixAt(placed*5+k,dummy.matrix);
@@ -875,7 +1244,7 @@ treeSpots.forEach(([x,z],i)=>{
     }
     for(let k=0;k<2;k++){
       const a=rot+k*2.4+0.8;
-      dummy.position.set(x+Math.cos(a)*0.14*s,0.16*s,z+Math.sin(a)*0.14*s);
+      dummy.position.set(x+Math.cos(a)*0.14*s,gy+0.16*s,z+Math.sin(a)*0.14*s);
       dummy.rotation.set(0.5,-a,0.4); dummy.scale.set(s,s,s); dummy.updateMatrix();
       fleaves.setMatrixAt(placed*2+k,dummy.matrix);
     }
@@ -886,14 +1255,15 @@ treeSpots.forEach(([x,z],i)=>{
 
   // 低木・茂み
   const bushSpots=[[-10,2.5],[10.5,1.5],[-4,-4.8],[5,-5.2],[-18,-13],[18,-12],[-21,10],[21,9],
-    [-11,-18],[12,-18.2],[-3,14.6],[4.2,14.4],[-15.5,-8.5],[16,-6],[0,-25.5],[-19,15],[20,15.2]];
+    [-11,-18],[12,-18.2],[-3,14.6],[4.2,14.4],[-15.5,-8.5],[16,-6],[0,-25.5],[-19,15],[20,15.2],
+    [-32,-10],[-40,7],[34,-13],[40,11],[-12,-35],[12,-37],[28,13],[-26,14]];
   bushSpots.forEach(([x,z],bi)=>{
-    const g=new THREE.Group(); g.position.set(x,0,z);
+    const g=new THREE.Group(); g.position.set(x,groundY(x,z),z);
     const n=randi(3,5);
     for(let i=0;i<n;i++){
       const b=ball(leafMat(pick([0x3f9448,0x4fae52,0x5fbc5a])),
         rand(0.65,1.0),rand(0.55,0.85),rand(0.65,1.0),rand(-0.7,0.7),rand(0.45,0.8),rand(-0.55,0.55));
-      b.geometry=lumpy(new THREE.SphereGeometry(1,20,14),0.08,bi*5+i);
+      b.geometry=lumpy(new THREE.SphereGeometry(1,13,10),0.08,bi*5+i);
       g.add(b);
     }
     for(let i=0;i<7;i++){
@@ -928,16 +1298,16 @@ function mergeGeos(geos){
 /* 岩・きのこ・貝がら・化石スポット */
 const pickups=[]; // {x,z,item,group,taken}
 function addPickup(x,z,item,build){
-  const g=new THREE.Group(); g.position.set(x,0,z); g.userData.noMerge=true; build(g);
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z); g.userData.noMerge=true; build(g);
   worldGroup.add(g); const p={x,z,item,group:g,taken:false}; pickups.push(p); return p;
 }
-[[-9,16.8],[3,17.2],[12,16.6],[19,17.1],[-16,17.3]].forEach(([x,z])=>{
+[[-9,16.8],[3,17.2],[12,16.6],[19,17.1],[-16,17.3],[-28,16.9],[26,17.2],[38,16.7],[-38,17.1]].forEach(([x,z])=>{
   addPickup(x,z,'shell',g=>{
     const s=ball(clay(0xffe3ec),0.3,0.16,0.26,0,0.1,0); s.rotation.y=rand(TAU); g.add(s);
     g.add(ball(clay(0xffb7cd),0.18,0.1,0.16,0.16,0.12,0.1));
   });
 });
-[[-20,-10],[14,-14],[-7,12]].forEach(([x,z])=>{
+[[-20,-10],[14,-14],[-7,12],[-36,-8],[-31,-4],[39,-10],[-10,-36]].forEach(([x,z])=>{
   addPickup(x,z,'kinoko',g=>{
     g.add(cyl(clay(0xfff3dd),0.13,0.3,0,0.15,0));
     const cap=ball(clay(0xe56b6f),0.34,0.22,0.34,0,0.36,0); g.add(cap);
@@ -945,9 +1315,9 @@ function addPickup(x,z,item,build){
     g.add(ball(clay(0xffffff),0.05,0.04,0.05,-0.15,0.45,-0.06));
   });
 });
-const fossilSpots=[[-12,-10.5],[16,10.5],[-3,-14],[21,-10]];
+const fossilSpots=[[-12,-10.5],[16,10.5],[-3,-14],[21,-10],[-34,-12],[36,-13],[-6,-37],[17,-34]];
 fossilSpots.forEach(([x,z],i)=>{
-  const g=new THREE.Group(); g.position.set(x,0,z); g.userData.noMerge=true;
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z); g.userData.noMerge=true;
   const crack=mesh(new THREE.CircleGeometry(0.55,18),new THREE.MeshStandardMaterial({color:0x9a7a52,roughness:1}),0,0.03,0,false);
   crack.rotation.x=-Math.PI/2; crack.receiveShadow=true; g.add(crack);
   for(let j=0;j<3;j++) g.add(ball(clay(0x7d6242),0.16,0.07,0.1,rand(-0.3,0.3),0.05,rand(-0.3,0.3)));
@@ -956,8 +1326,19 @@ fossilSpots.forEach(([x,z],i)=>{
   worldGroup.add(g);
   pickups.push({x,z,item:'fossil',group:g,taken:false,fossilIndex:i,sparkle,dig:true});
 });
-[[-23,2],[23,11],[-14,-18.5],[24,-14],[10,16]].forEach(([x,z])=>{
-  const rock=mesh(lumpy(new THREE.DodecahedronGeometry(rand(0.7,1.1),1),0.08,x),clay(0xa8a29a),x,0.42,z);
+/* 埋蔵物スポット（スコップで掘る。日替わりで復活） */
+const buriedSpots=[[-24,1],[26,1],[-2,13],[12,-17],[-38,13],[40,5]];
+buriedSpots.forEach(([x,z],i)=>{
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z); g.userData.noMerge=true;
+  const crack=mesh(new THREE.CircleGeometry(0.5,18),new THREE.MeshStandardMaterial({color:0x8a6a44,roughness:1}),0,0.03,0,false);
+  crack.rotation.x=-Math.PI/2; crack.receiveShadow=true; g.add(crack);
+  const sparkle=ball(new THREE.MeshBasicMaterial({color:0xffd94d}),0.1,0.1,0.1,0,0.5,0);
+  sparkle.castShadow=false; g.add(sparkle);
+  worldGroup.add(g);
+  pickups.push({x,z,item:'moneybag',group:g,taken:false,buriedIndex:i,sparkle,dig:true,buried:true});
+});
+[[-23,2],[23,11],[-14,-18.5],[24,-14],[10,16],[-41,-2],[43,-6],[-18,-39],[20,-37]].forEach(([x,z])=>{
+  const rock=mesh(lumpy(new THREE.DodecahedronGeometry(rand(0.7,1.1),1),0.08,x),clay(0xa8a29a),x,groundY(x,z)+0.42,z);
   rock.scale.y=0.72; rock.rotation.y=rand(TAU); worldGroup.add(rock); addCollider(x,z,0.95);
 });
 
@@ -1069,7 +1450,8 @@ function makeHouse(x,z,wallColor,roofColor,doorInfo,scale=1){
   return g;
 }
 const windowMats=[];
-makeHouse(-6.5,7.5,0xfff1d6,0xe56b6f,{kind:'home',label:'じぶんの家'});
+const homeGroup=makeHouse(-6.5,7.5,0xfff1d6,0xe56b6f,{kind:'home',label:'じぶんの家'});
+homeGroup.scale.setScalar(1+(S.houseLevel||0)*0.09);
 VILLAGERS.forEach((v,i)=>{
   const roofs=[0x7ec8e3,0x5da85f,0xffb84d,0x9b7ec8,0xf2a7bb,0x4fb3a9];
   const walls=[0xffffff,0xf6e3c2,0xfff6c9,0xe8dcc8,0xfdfdfd,0xffe8d6];
@@ -1206,6 +1588,78 @@ let stationSignMat=null;
   worldGroup.add(th); addCollider(-18,-13,4.0);
   doors.push({x:-18,z:-9.7,kind:'townhall',label:'役場'});
 }
+/* 博物館（東の新区画） */
+{
+  const mu=new THREE.Group(); mu.position.set(36,0,-8);
+  mu.add(box(stoneMat(0xc9c2b4,[6,1]),9.2,0.55,6.2,0,0.27,0));
+  mu.add(box(wallMat(0xfdf6e3),8.4,4.4,5.4,0,2.7,0));
+  // 正面の柱と三角屋根
+  [-3.4,-1.15,1.15,3.4].forEach(cx=>{
+    mu.add(cyl(stoneMat(0xe8e0cc,[1,3]),0.34,4.3,cx,2.65,3.15));
+    mu.add(box(stoneMat(0xd8cfb8),0.95,0.3,0.95,cx,4.9,3.15));
+    mu.add(box(stoneMat(0xd8cfb8),0.95,0.3,0.95,cx,0.65,3.15));
+  });
+  const pedShape=new THREE.Shape();
+  pedShape.moveTo(-4.7,0); pedShape.lineTo(4.7,0); pedShape.lineTo(0,1.9); pedShape.closePath();
+  const ped=mesh(new THREE.ExtrudeGeometry(pedShape,{depth:0.5,bevelEnabled:false}),
+    wallMat(0xfdf6e3),0,4.95,2.85); mu.add(ped);
+  const roofMu=box(roofMat(0x4a7a9e),9.4,0.32,6.6,0,5.35,-0.3); roofMu.rotation.x=0.1; mu.add(roofMu);
+  const dome=ball(roofMat(0x5d94b8),2.3,1.7,2.3,0,6.1,-0.6); mu.add(dome);
+  mu.add(ball(clay(0xd9a83c),0.24,0.24,0.24,0,7.95,-0.6));
+  // 大きなアーチ窓とドア
+  [-2.7,2.7].forEach(wx=>makeWindow(mu,wx,2.9,2.72,1.5,2.2,0xa8d8ee));
+  mu.add(box(woodMat(0x7a5a3c),1.9,3.1,0.2,0,2.05,2.72));
+  mu.add(box(texMat('doormuseum',doorTexture(0x4a7a9e),{rough:0.85,bump:0.8}),1.6,2.82,0.16,0,1.95,2.82));
+  const signMu=box(texMat('signmuseum',signTexture('はくぶつかん','きぞうを うけつけ中'),{rough:0.8,bump:0.2}),
+    3.8,1.15,0.16,0,4.35,3.35); mu.add(signMu);
+  // 前庭: 化石の骨格モニュメントと花壇
+  const bone=clay(0xf3ead2);
+  const spine=cyl(bone,0.14,2.6,-4.9,1.25,3.4); spine.rotation.z=1.15; mu.add(spine);
+  for(let i=0;i<4;i++){
+    const rib=mesh(new THREE.TorusGeometry(0.62-i*0.07,0.07,8,18,Math.PI),bone,
+      -5.7+i*0.55,1.15,3.4);
+    rib.rotation.z=0; mu.add(rib);
+  }
+  mu.add(ball(bone,0.42,0.34,0.5,-6.35,1.95,3.4));
+  worldGroup.add(mu); addCollider(36,-8,4.9);
+  doors.push({x:36,z:-3.9,kind:'museum',label:'はくぶつかん'});
+}
+/* キャンプ場（西）・展望台（北の丘）・新区画の街灯と道標 */
+{
+  const camp=new THREE.Group(); camp.position.set(-38,0,12.5);
+  const tri=new THREE.Shape();
+  tri.moveTo(-1.9,0); tri.lineTo(1.9,0); tri.lineTo(0,2.4); tri.closePath();
+  camp.add(mesh(new THREE.ExtrudeGeometry(tri,{depth:3.1,bevelEnabled:false}),
+    fabricMat('stripe',0x5d94b8,0xffffff),0,0,-1.55));
+  camp.add(box(fabricMat('dot',0xffd166,0xffffff),1.0,1.5,0.08,0,0.75,1.6));
+  // 焚き火
+  for(let i=0;i<7;i++){
+    const a=i/7*TAU;
+    camp.add(ball(clay(0xa8a29a),0.24,0.18,0.24,3.1+Math.cos(a)*0.75,0.12,1.2+Math.sin(a)*0.75));
+  }
+  const flame=ball(bendify(new THREE.MeshStandardMaterial({color:0xffa63c,emissive:0xff7a1e,
+    emissiveIntensity:1.5,roughness:0.6}),{rim:0.4}),0.42,0.68,0.42,3.1,0.55,1.2);
+  flame.castShadow=false; camp.add(flame); camp.userData.flame=flame;
+  camp.add(cyl(woodMat(0x8a5a38),0.14,1.3,3.1,0.16,1.2));
+  [[1.9,2.6],[4.4,2.4]].forEach(([lx,lz])=>{
+    const log=cyl(woodMat(0xa9743f),0.3,1.7,lx,0.3,lz); log.rotation.z=Math.PI/2; camp.add(log);
+  });
+  worldGroup.add(camp); addCollider(-38,12.5,2.2); addCollider(-34.9,13.7,1.0);
+  window.__campfire=camp;
+  // 展望台
+  const deck=new THREE.Group(); deck.position.set(15,groundY(15,-34),-34);
+  deck.add(box(woodMat(0xc08a4e,[4,3]),5.4,0.28,4.2,0,0.35,0));
+  [[-2.5,-1.9],[2.5,-1.9],[-2.5,1.9],[2.5,1.9]].forEach(([lx,lz])=>
+    deck.add(cyl(woodMat(0x8a5a38),0.14,0.8,lx,0.1,lz)));
+  deck.add(box(woodMat(0xa9743f),5.4,0.14,0.14,0,1.35,-2.0));
+  deck.add(box(woodMat(0xa9743f),0.14,0.14,4.2,-2.62,1.35,0));
+  deck.add(box(woodMat(0xa9743f),0.14,0.14,4.2,2.62,1.35,0));
+  for(let i=-2;i<=2;i++) deck.add(cyl(woodMat(0x8a5a38),0.07,0.95,i*1.25,0.9,-2.0));
+  const scope=cyl(clay(0xd9a83c),0.17,1.5,0,1.65,-1.2,0.55);
+  scope.rotation.x=1.15; deck.add(scope);
+  deck.add(cyl(clay(0x6e6258),0.09,1.1,0,0.95,-0.9));
+  worldGroup.add(deck);
+}
 /* テント（住む場所決めで出現） */
 const TENT_SPOTS=[{x:-13,z:11.5,label:'西の原っぱ'},{x:14,z:11.5,label:'東の原っぱ'},{x:-19.5,z:-1.5,label:'西の丘のふもと'}];
 const tentGroup=new THREE.Group(); tentGroup.visible=false; worldGroup.add(tentGroup);
@@ -1338,7 +1792,7 @@ const lampMats=[];
 const lampGlowMat=new THREE.MeshBasicMaterial({color:0xffdf9e,transparent:true,opacity:0,
   blending:THREE.AdditiveBlending,depthWrite:false});
 function makeLamp(x,z){
-  const g=new THREE.Group(); g.position.set(x,0,z);
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z);
   const iron=bendify(new THREE.MeshStandardMaterial({color:0x3d4f45,roughness:0.55,metalness:0.35}),{rim:0.25});
   g.add(cyl(iron,0.3,0.34,0,0.17,0,0.7));
   g.add(cyl(iron,0.085,2.75,0,1.55,0));
@@ -1362,7 +1816,8 @@ function makeLamp(x,z){
   worldGroup.add(g); addCollider(x,z,0.35);
 }
 const lampGlows=[];
-[[-4.6,-2.6],[4.6,-2.6],[-4.6,6.6],[4.6,6.6],[-2.6,13],[2.6,13],[-2.6,-12],[2.6,-12],[-16,-4.5],[16,-4.5]]
+[[-4.6,-2.6],[4.6,-2.6],[-4.6,6.6],[4.6,6.6],[-2.6,13],[2.6,13],[-2.6,-12],[2.6,-12],[-16,-4.5],[16,-4.5],
+ [-25.6,-5],[25.6,-5],[-30.4,6],[33.4,6],[-25.6,13],[33.4,13],[2.6,-32],[-2.6,-36]]
   .forEach(([x,z])=>makeLamp(x,z));
 {
   // 噴水（石材＋2段＋しぶきパーティクル）
@@ -1400,8 +1855,9 @@ const lampGlows=[];
   worldGroup.add(b); addCollider(3.4,-3.4,0.8);
   doors.push({x:3.4,z:-2.2,kind:'board',label:'けいじばん'});
   // ベンチ（板張り＋鉄脚）
-  [[-3.6,4.6,0.7],[3.6,4.6,-0.7],[-2.2,14.8,0],[2.2,-14.6,Math.PI]].forEach(([x,z,ry])=>{
-    const bench=new THREE.Group(); bench.position.set(x,0,z); bench.rotation.y=ry;
+  [[-3.6,4.6,0.7],[3.6,4.6,-0.7],[-2.2,14.8,0],[2.2,-14.6,Math.PI],
+   [-29.5,1.5,1.2],[29.5,1.5,-1.2],[36,3.4,Math.PI],[-34,12.8,0]].forEach(([x,z,ry])=>{
+    const bench=new THREE.Group(); bench.position.set(x,groundY(x,z),z); bench.rotation.y=ry;
     for(let i=0;i<3;i++) bench.add(box(woodMat(0xc08a4e),2.0,0.13,0.2,0,0.58,-0.24+i*0.24));
     for(let i=0;i<2;i++){
       const back=box(woodMat(0xc08a4e),2.0,0.24,0.12,0,0.95+i*0.34,-0.36-i*0.05);
@@ -1427,6 +1883,10 @@ const lampGlows=[];
   signpost(2.3,13.6,-0.4,'うみ');
   signpost(-2.3,-13.8,2.8,'かわ');
   signpost(2.4,-5.6,-0.3,'おみせ');
+  signpost(-20.5,-5.6,-1.2,'にしの森');
+  signpost(20.5,-5.6,1.2,'はくぶつかん');
+  signpost(2.4,-30.5,-0.3,'きたの丘');
+  signpost(-26.4,10.5,-1.2,'キャンプ場');
   // 浜辺の舟
   {
     const boat=new THREE.Group(); boat.position.set(-9.5,0.12,16.9); boat.rotation.y=0.65; boat.rotation.z=0.06;
@@ -1504,6 +1964,7 @@ fenceRun(3.6,11,11.4,11);
 
 /* 静的オブジェクトをマテリアルごとに結合（ドローコール削減・スマホ性能対策）
    trimesh/Open3D的な「素材は事前に整形・統合する」考え方のランタイム版 */
+const mergedChunks=[]; // {mesh,x,z} 距離LOD用
 (function mergeStatic(){
   worldGroup.updateMatrixWorld(true);
   const clayMats=new Set([...Object.values(matCache),...Object.values(texMatCache)]);
@@ -1511,9 +1972,9 @@ fenceRun(3.6,11,11.4,11);
   worldGroup.traverse(o=>{
     if(!o.isMesh||o.isInstancedMesh||!clayMats.has(o.material)) return;
     let p=o; while(p){ if(p.userData&&p.userData.noMerge) return; p=p.parent; }
-    // マテリアル×空間チャンク（12m格子）で結合し、視錐台カリングを効かせる
+    // マテリアル×空間チャンク（22m格子）で結合し、視錐台カリング＋距離LODを効かせる
     const wp=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
-    const chunk=Math.floor(wp.x/12)+':'+Math.floor(wp.z/12);
+    const chunk=Math.floor(wp.x/22)+':'+Math.floor(wp.z/22);
     const key=chunk;
     if(!byMat.has(key)) byMat.set(key,new Map());
     const inner=byMat.get(key);
@@ -1521,7 +1982,7 @@ fenceRun(3.6,11,11.4,11);
     inner.get(o.material).push(o); remove.push(o);
   });
   const v=new THREE.Vector3(), nm=new THREE.Matrix3();
-  byMat.forEach(inner=>inner.forEach((meshes,mat)=>{
+  byMat.forEach((inner,chunkKey)=>inner.forEach((meshes,mat)=>{
     const pos=[],nor=[],uv=[],idx=[]; let base=0;
     meshes.forEach(m=>{
       const g=m.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv;
@@ -1545,6 +2006,8 @@ fenceRun(3.6,11,11.4,11);
     const merged=new THREE.Mesh(geo,mat);
     merged.castShadow=true; merged.receiveShadow=true;
     worldGroup.add(merged);
+    const [cx,cz]=chunkKey.split(':').map(Number);
+    mergedChunks.push({mesh:merged,x:cx*22+11,z:cz*22+11});
   }));
   remove.forEach(m=>{ if(m.parent) m.parent.remove(m); });
 })();
@@ -1744,7 +2207,7 @@ function mergeStaticParts(root){
 }
 function makeFace2(head,{iris=0x5a3a22,nose=0xe8a87c,muzzle=null,lashes=true}={}){
   const eyeDark=glossyMat(0x2e2622,0.22);
-  const eyes=[];
+  const eyes=[], brows=[];
   [-0.21,0.21].forEach(ex=>{
     const eye=new THREE.Group(); eye.position.set(ex,0.07,0.5);
     const white=ball(bendify(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.25}),{rim:0.3}),
@@ -1764,7 +2227,7 @@ function makeFace2(head,{iris=0x5a3a22,nose=0xe8a87c,muzzle=null,lashes=true}={}
     head.add(eye); eyes.push(eye);
     // 眉
     const brow=box(glossyMat(iris,0.6),0.17,0.04,0.03,ex,0.3,0.52);
-    brow.rotation.z=ex>0?-0.14:0.14; brow.castShadow=false; head.add(brow);
+    brow.rotation.z=ex>0?-0.14:0.14; brow.castShadow=false; head.add(brow); brows.push(brow);
   });
   // ほっぺ（グラデーション風に2枚）
   [-0.37,0.37].forEach(cx=>{
@@ -1787,15 +2250,23 @@ function makeFace2(head,{iris=0x5a3a22,nose=0xe8a87c,muzzle=null,lashes=true}={}
   if(muzzle){
     const mz=ball(skinMat(muzzle),0.31,0.23,0.21,0,-0.17,0.4); head.add(mz);
   }
-  return {eyes,mouth,mouthOpen,tongue};
+  return {eyes,brows,mouth,mouthOpen,tongue};
 }
 function setExpression(u,kind){
   if(!u||!u.mouth) return;
-  const open=kind==='happy'||kind==='surprise';
+  const open=kind==='happy'||kind==='surprise'||kind==='angry';
   u.mouth.visible=!open;
   if(u.mouthOpen) u.mouthOpen.visible=open;
   if(u.tongue) u.tongue.visible=kind==='happy';
-  u.eyes.forEach(e=>{ e.scale.y=kind==='happy'?0.55:1; });
+  u.mouth.rotation.z=kind==='sad'?0:Math.PI;
+  u.mouth.position.y=kind==='sad'?-0.24:-0.14;
+  u.eyes.forEach(e=>{ e.scale.y=kind==='happy'?0.55:kind==='sleepy'?0.18:kind==='surprise'?1.18:1; });
+  if(u.brows) u.brows.forEach((b,i)=>{
+    const s=i===0?-1:1;
+    b.rotation.z=kind==='angry'?s*-0.62:kind==='sad'?s*0.5:kind==='surprise'?s*-0.05:s*-0.14;
+    b.position.y=kind==='surprise'?0.38:kind==='sleepy'?0.26:0.3;
+  });
+  u.expression=kind;
 }
 function makeHand(skin){
   const hand=new THREE.Group();
@@ -1888,13 +2359,29 @@ function makeChibi2({skin=0xffd9b3,shirt=[0x4fb3a9,0xffffff,'leaf'],pants=0x5b7f
     const band=cyl(fabricMat('dot',0xe56b6f,0xffffff),0.54,0.17,0,0.48,0); head.add(band);
     const bow=ball(clay(0xe56b6f),0.16,0.11,0.08,0.5,0.52,0.28); bow.rotation.z=0.5; head.add(bow);
     const bow2=ball(clay(0xf28b8f),0.14,0.1,0.08,0.58,0.42,0.3); bow2.rotation.z=-0.4; head.add(bow2);
+  }else if(hat==='cap'){
+    const capMat=fabricMat('stripe',0xe56b6f,0xffffff);
+    const crown=ball(capMat,0.62,0.42,0.6,0,0.42,-0.04); head.add(crown);
+    const brim=ball(capMat,0.5,0.08,0.42,0,0.34,0.62); head.add(brim);
+    head.add(ball(clay(0xffd166),0.11,0.11,0.11,0,0.82,-0.04));
+  }else if(hat==='ribbon'){
+    const r1=ball(clay(0xe56b6f),0.26,0.17,0.1,-0.2,0.72,0.28); r1.rotation.z=0.55; head.add(r1);
+    const r2=ball(clay(0xf28b8f),0.26,0.17,0.1,0.2,0.72,0.28); r2.rotation.z=-0.55; head.add(r2);
+    head.add(ball(clay(0xffd166),0.11,0.11,0.09,0,0.72,0.34));
+  }else if(hat==='flower'){
+    for(let i=0;i<7;i++){
+      const a=i/7*TAU;
+      const f=ball(clay([0xff8fab,0xffd166,0xffffff,0xc39bd3][i%4]),0.14,0.11,0.14,
+        Math.cos(a)*0.52,0.52+Math.sin(a*2)*0.05,Math.sin(a)*0.5);
+      head.add(f);
+    }
   }
   // 影の接地感（コンタクトシャドウ）
   const blob=new THREE.Mesh(new THREE.CircleGeometry(0.62,24),
     new THREE.MeshBasicMaterial({map:softCircleTexture(),color:0x2a4a2a,transparent:true,opacity:0.32,depthWrite:false}));
   blob.rotation.x=-Math.PI/2; blob.position.y=0.025; blob.renderOrder=1; g.add(blob);
   g.userData={body,head,armL,armR,legL,legR,eyes:face.eyes,mouth:face.mouth,
-    mouthOpen:face.mouthOpen,tongue:face.tongue,blob};
+    mouthOpen:face.mouthOpen,tongue:face.tongue,brows:face.brows,blob};
   return mergeStaticParts(g);
 }
 const VILLAGER_OUTFITS={
@@ -1906,7 +2393,9 @@ const VILLAGER_OUTFITS={
   miso:{shirt:[0x4fb3a9,0xffd166,'leaf'],bottom:0x5b7fb8,iris:0x2a7a6a,shoe:0x3a8a80},
 };
 function makeAnimal2(v){
-  const outfit=VILLAGER_OUTFITS[v.id]||VILLAGER_OUTFITS.mochi;
+  const outfit=(v.guestId==='sora'?{shirt:[0xffd166,0xffffff,'stripe'],bottom:0x5d94b8,skirt:true,iris:0x3a6a8a,shoe:0xf28c28}
+    :v.guestId==='kuma'?{shirt:[0x5da85f,0xffe29a,'check'],bottom:0x6e4f33,iris:0x4a3320,shoe:0x6e4f33}
+    :VILLAGER_OUTFITS[v.id])||VILLAGER_OUTFITS.mochi;
   const g=new THREE.Group(); const body=new THREE.Group(); g.add(body);
   const bodyMat=skinMat(v.body), accentMat=skinMat(v.accent);
   const shirtMat=fabricMat(outfit.shirt[2],outfit.shirt[0],outfit.shirt[1]);
@@ -2052,7 +2541,7 @@ function makeAnimal2(v){
     new THREE.MeshBasicMaterial({map:softCircleTexture(),color:0x2a4a2a,transparent:true,opacity:0.32,depthWrite:false}));
   blob.rotation.x=-Math.PI/2; blob.position.y=0.025; blob.renderOrder=1; g.add(blob);
   g.userData={body,head,armL,armR,legL,legR,eyes:face.eyes,mouth:face.mouth,
-    mouthOpen:face.mouthOpen,tongue:face.tongue,tail,ears,blob};
+    mouthOpen:face.mouthOpen,tongue:face.tongue,brows:face.brows,tail,ears,blob};
   return mergeStaticParts(g);
 }
 
@@ -2069,12 +2558,14 @@ player.toolGroup.position.set(0,-0.58,0.05);
 /* 導入の質問で決まった見た目を主人公に反映する */
 function applyPlayerLook(){
   const girl=S.gender==='girl';
+  const cloth=S.clothing||{};
+  const shirtDef=cloth.shirt&&CLOTHING[cloth.shirt]?CLOTHING[cloth.shirt].shirt:null;
   const look={
     skin:S.skin, hair:S.hairColor, iris:S.iris,
-    hairStyle:girl?(S.face===2?'long':'bob'):'short',
-    shirt:girl?[0xff8fab,0xffffff,'dot']:[0x4fb3a9,0xffffff,'leaf'],
+    hairStyle:cloth.hairStyle||(girl?(S.face===2?'long':'bob'):'short'),
+    shirt:shirtDef||(girl?[0xff8fab,0xffffff,'dot']:[0x4fb3a9,0xffffff,'leaf']),
     pants:girl?0xe56b6f:0x5b7fb8,
-    hat:girl?null:'straw',
+    hat:cloth.hat!==undefined?cloth.hat:(girl?null:'straw'),
   };
   const old=player.group;
   const pos=old.position.clone(), rotY=old.rotation.y;
@@ -2105,10 +2596,84 @@ function setTool(kind){
   }else if(kind==='shovel'){
     const stick=cyl(clay(0x8a5a38),0.04,1.1,0,0.4,0.25); stick.rotation.x=0.8; player.toolGroup.add(stick);
     const blade=box(clay(0xb8c4cc),0.34,0.5,0.07,0,0.85,0.68); blade.rotation.x=0.8; player.toolGroup.add(blade);
+  }else if(kind==='axe'){
+    const stick=cyl(clay(0xa9743f),0.045,1.25,0,0.45,0.28); stick.rotation.x=0.75; player.toolGroup.add(stick);
+    const head=box(clay(0x9aa4ac),0.16,0.52,0.62,0,0.95,0.72); head.rotation.x=0.75; player.toolGroup.add(head);
+    const edge=box(clay(0xd8e2ea),0.1,0.58,0.2,0,0.82,1.02); edge.rotation.x=0.75; player.toolGroup.add(edge);
+  }else if(kind==='watering'){
+    const body=cyl(clay(0x5d94b8),0.34,0.55,0,0.25,0.42,0.85); player.toolGroup.add(body);
+    const spout=cyl(clay(0x4a7a9e),0.07,0.75,0,0.42,0.85,0.5); spout.rotation.x=1.05; player.toolGroup.add(spout);
+    const rose=ball(clay(0xffd166),0.17,0.13,0.17,0,0.62,1.18); player.toolGroup.add(rose);
+    const handle=mesh(new THREE.TorusGeometry(0.3,0.05,8,20,Math.PI),clay(0x4a7a9e),0,0.58,0.42);
+    player.toolGroup.add(handle);
+  }else if(kind==='slingshot'){
+    const grip=cyl(clay(0x8a5a38),0.05,0.55,0,0.2,0.3); grip.rotation.x=0.5; player.toolGroup.add(grip);
+    [-1,1].forEach(s=>{
+      const fork=cyl(clay(0xa9743f),0.04,0.55,s*0.17,0.62,0.48);
+      fork.rotation.z=s*-0.42; fork.rotation.x=0.35; player.toolGroup.add(fork);
+    });
+    const band=box(clay(0xe56b6f),0.62,0.06,0.06,0,0.88,0.58); player.toolGroup.add(band);
+    player.toolGroup.add(ball(clay(0x8a8f96),0.09,0.09,0.09,0,0.82,0.5));
   }
+  updateToolChip();
+}
+function updateToolChip(){
+  const label=$('#toolLabel'), icon=$('#toolIcon');
+  if(!label) return;
+  const t=S.tool?TOOLS[S.tool]:null;
+  label.textContent=t?t.name:'どうぐ';
+  const name=t?t.icon:'tool';
+  if(icon.dataset.icon!==name){ icon.dataset.icon=name; icon.innerHTML=iconSvg(name); }
+}
+function equipTool(kind){
+  if(kind&&!S.tools[kind]){ toast(`${TOOLS[kind].name}を持っていないよ。お店で買えるよ`); return false; }
+  S.tool=kind; save(); setTool(kind); AudioSys.equip();
+  toast(kind?`${TOOLS[kind].name}を持った`:'道具をしまった',1500);
+  return true;
+}
+/* 道具の振り: 構え→振り→ヒットストップ的間→フォロー（桜井原則） */
+const toolAnim={t:1,dur:0.55,onHit:null,hitDone:true,kind:null};
+function swingTool(kind,onHit){
+  if(S.tool!==kind) setTool(kind);
+  toolAnim.t=0; toolAnim.onHit=onHit; toolAnim.hitDone=false; toolAnim.kind=kind;
+  AudioSys.swing();
+}
+function updateToolAnim(dt){
+  if(toolAnim.t>=1) return;
+  toolAnim.t+=dt/toolAnim.dur;
+  const t=clamp(toolAnim.t,0,1), arm=player.group.userData.armR;
+  if(!arm) return;
+  if(t<0.22){ // 構え（瞬時に大きく）
+    arm.rotation.x=lerp(0,-2.5,t/0.22);
+  }else if(t<0.38){ // 振り抜き
+    arm.rotation.x=lerp(-2.5,-0.55,(t-0.22)/0.16);
+  }else if(t<0.52){ // ヒットストップ的間（余韻を粘る）
+    arm.rotation.x=-0.55+Math.sin(t*90)*0.03;
+  }else{ // フォローから戻る
+    arm.rotation.x=lerp(-0.55,0,(t-0.52)/0.48);
+  }
+  if(!toolAnim.hitDone&&t>0.34){
+    toolAnim.hitDone=true;
+    if(toolAnim.onHit) toolAnim.onHit();
+  }
+  if(toolAnim.t>=1){ arm.rotation.x=0; }
 }
 
 /* 住民AI */
+/* 引っ越し・新規住民: 空き家に入った来客はセーブの residentSwap で姿を差し替える */
+const GUESTS={
+  sora:{id:'sora',name:'そら',species:'ことり',personality:'akarui',body:0x7ec8e3,accent:0x3a6fd8,ear:'tuft',pitch:920,
+    lines:['空から見た村、とってもきれいだったよ！','歌うと風が返事してくれるんだ。','この村に住めたらいいなあ。'],
+    night:['星空って、空の地図みたいだね。','夜は羽を休める時間だよ。']},
+  kuma:{id:'kuma',name:'くまのすけ',species:'くま',personality:'nonbiri',body:0x9a6a4a,accent:0x6e4f33,ear:'round',pitch:430,
+    lines:['はちみつ、好きかい？森で見つけたんだ。','のんびり昼寝するのが一番だね。','この村は空気がおいしいね。'],
+    night:['夜は静かで、よく眠れそうだ。','月明かりの森もいいもんだよ。']},
+};
+Object.entries(S.residentSwap||{}).forEach(([slot,guestId])=>{
+  const v=VILLAGERS.find(x=>x.id===slot), g=GUESTS[guestId];
+  if(v&&g) Object.assign(v,{name:g.name,species:g.species,personality:g.personality,
+    body:g.body,accent:g.accent,ear:g.ear,pitch:g.pitch,lines:g.lines,night:g.night,guestId});
+});
 const villagers=VILLAGERS.map((v,i)=>{
   const group=makeAnimal2(v);
   const start=[v.home[0]+rand(-2,2),v.home[1]+4.5];
@@ -2124,10 +2689,17 @@ secretary.group.position.set(-15.6,0,-9.2); secretary.group.rotation.y=0.4;
 secretary.group.scale.setScalar(1.12); scene.add(secretary.group);
 guide.group=makeAnimal2({id:'miso',name:'ミケ',body:0xb8bcc4,accent:0x6a6e78,ear:'point'});
 guide.group.scale.setScalar(1.12); guide.group.visible=false; scene.add(guide.group);
-const hangouts=[{x:0,z:-1.5},{x:-4,z:5.5},{x:4.5,z:5},{x:-14,z:8},{x:12,z:12.5},{x:0,z:14},{x:-2,z:-13},{x:8,z:-5}];
+const shopkeeper={name:'ポポ',pitch:500,group:null};
+shopkeeper.group=makeAnimal2({id:'ponta',name:'ポポ',body:0xc98a5a,accent:0x7a4f2c,ear:'tuft'});
+shopkeeper.group.scale.setScalar(1.12); shopkeeper.group.visible=false;
+shopkeeper.group.position.set(0,0,-0.9); scene.add(shopkeeper.group);
+const hangouts=[{x:0,z:-1.5},{x:-4,z:5.5},{x:4.5,z:5},{x:-14,z:8},{x:12,z:12.5},{x:0,z:14},{x:-2,z:-13},{x:8,z:-5},
+  {x:-31,z:0},{x:33,z:9},{x:36,z:3},{x:-34,z:11},{x:0,z:-34},{x:28,z:14}];
 function villagerGoal(v,h){
-  // 生活リズム: 夜は家の前、朝は広場、昼はあちこち
-  if(h>=22||h<5.5) return v.homePos;
+  // 生活リズム: 夜は家の前、朝は広場、昼はあちこち（条例で前後する）
+  const homeH=S.ordinance==='night'?24:S.ordinance==='early'?21:22;
+  const wakeH=S.ordinance==='early'?4.5:S.ordinance==='night'?7:5.5;
+  if(h>=homeH||h<wakeH) return v.homePos;
   if(h<9) return pick(hangouts.slice(0,3));
   if(v.personality==='genki') return pick(hangouts);
   if(v.personality==='nonbiri') return pick([hangouts[3],hangouts[5],v.homePos]);
@@ -2140,8 +2712,9 @@ function villagerGoal(v,h){
 const bugs=[];
 function makeBug(kind){
   const g=new THREE.Group();
-  if(kind==='bug_chou'||kind==='bug_ageha'){
-    const col=kind==='bug_chou'?0xffffff:0x3a6fd8;
+  const meta=SPECIES[kind]||{};
+  if(['bug_chou','bug_ageha','bug_aosuji','bug_kichou','bug_shijimi','bug_kuroageha','bug_mitsubachi'].includes(kind)){
+    const col=meta.color||0xffffff;
     const wm=new THREE.MeshStandardMaterial({color:col,roughness:0.7,side:THREE.DoubleSide});
     const wl=ball(wm,0.3,0.05,0.22,-0.28,0,0), wr=ball(wm,0.3,0.05,0.22,0.28,0,0);
     wl.castShadow=wr.castShadow=false; g.add(wl,wr);
@@ -2152,16 +2725,46 @@ function makeBug(kind){
     b.castShadow=false; g.add(b);
     const glow=ball(new THREE.MeshBasicMaterial({color:0xffe98a,transparent:true,opacity:0.3}),0.34,0.34,0.34,0,0,0);
     glow.castShadow=false; g.add(glow);
-  }else if(kind==='bug_kabuto'){
-    g.add(ball(clay(0x5c4230),0.26,0.2,0.36,0,0,0));
-    const horn=mesh(new THREE.ConeGeometry(0.08,0.5,8),clay(0x4a3325),0,0.16,0.42);
-    horn.rotation.x=1.9; g.add(horn);
-  }else if(kind==='bug_tento'){
-    g.add(ball(clay(0xe5453c),0.2,0.15,0.22,0,0,0));
-    g.add(ball(clay(0x33302e),0.05,0.04,0.05,0.08,0.13,0.05));
-    g.add(ball(clay(0x33302e),0.05,0.04,0.05,-0.1,0.12,-0.06));
+  }else if(['bug_kabuto','bug_kuwagata','bug_kabutomushi2'].includes(kind)){
+    g.add(ball(clay(meta.color||0x5c4230),0.26,0.2,0.36,0,0,0));
+    if(kind==='bug_kabuto'){
+      const horn=mesh(new THREE.ConeGeometry(0.08,0.5,8),clay(0x4a3325),0,0.16,0.42);
+      horn.rotation.x=1.9; g.add(horn);
+    }else[-0.14,0.14].forEach(hx=>{
+      const jaw=mesh(new THREE.ConeGeometry(0.06,0.44,8),clay(0x3a2e26),hx,0.12,0.44);
+      jaw.rotation.x=1.7; jaw.rotation.z=hx>0?-0.35:0.35; g.add(jaw);
+    });
+  }else if(['bug_tento','bug_dangomushi','bug_gen','bug_koorogi','bug_batta','bug_kamakiri','bug_semi','bug_minomushi'].includes(kind)){
+    const col=meta.color||0xe5453c;
+    g.add(ball(clay(col),0.2,0.16,0.28,0,0,0));
+    g.add(ball(clay(0x33302e),0.11,0.1,0.11,0,0.06,0.28));
+    if(kind==='bug_tento'){
+      g.add(ball(clay(0x33302e),0.05,0.04,0.05,0.08,0.13,0.05));
+      g.add(ball(clay(0x33302e),0.05,0.04,0.05,-0.1,0.12,-0.06));
+    }
+    if(['bug_batta','bug_koorogi','bug_kamakiri'].includes(kind)){
+      [-0.16,0.16].forEach(lx=>{
+        const leg=cyl(clay(col),0.035,0.42,lx,-0.08,-0.12);
+        leg.rotation.z=lx>0?-0.9:0.9; g.add(leg);
+      });
+    }
+    if(kind==='bug_semi'){
+      const wm=new THREE.MeshStandardMaterial({color:0xd8f2fb,transparent:true,opacity:0.6,side:THREE.DoubleSide});
+      const wl=ball(wm,0.3,0.03,0.16,-0.26,0.1,-0.08), wr=ball(wm,0.3,0.03,0.16,0.26,0.1,-0.08);
+      wl.castShadow=wr.castShadow=false; g.add(wl,wr); g.userData.wings=[wl,wr];
+    }
+  }else if(kind==='bug_katatsumuri'){
+    g.add(ball(clay(0xf2e3c2),0.3,0.14,0.16,0,-0.05,0.05));
+    const shellB=ball(clay(0xc98a5a),0.22,0.22,0.2,0,0.12,-0.12); g.add(shellB);
+    [-0.08,0.08].forEach(ax=>g.add(cyl(clay(0xf2e3c2),0.025,0.3,ax,0.18,0.32)));
+  }else if(kind==='bug_kaeru'){
+    g.add(ball(clay(0x6fc463),0.26,0.2,0.3,0,0,0));
+    [-0.13,0.13].forEach(ex=>{
+      g.add(ball(clay(0xffffff),0.09,0.09,0.09,ex,0.18,0.2));
+      g.add(ball(clay(0x33302e),0.045,0.045,0.045,ex,0.2,0.27));
+    });
   }else{ // とんぼ
-    g.add(ball(clay(0xe56b6f),0.06,0.06,0.42,0,0,0));
+    g.add(ball(clay(meta.color||0xe56b6f),0.06,0.06,0.42,0,0,0));
     const wm=new THREE.MeshStandardMaterial({color:0xd8f2fb,transparent:true,opacity:0.65,side:THREE.DoubleSide});
     const wl=ball(wm,0.42,0.02,0.1,-0.4,0.05,0.1), wr=ball(wm,0.42,0.02,0.1,0.4,0.05,0.1);
     wl.castShadow=wr.castShadow=false; g.add(wl,wr);
@@ -2169,23 +2772,45 @@ function makeBug(kind){
   }
   return g;
 }
+const HABITAT_SPOTS={
+  flower:[[36,8],[7.5,12],[-13,-1.6],[13,-3.4],[-6.5,11.8]],
+  forest:[[-36,-6],[-33,-13],[27,-13],[-12,-36],[14,-36]],
+  pond:[[-17,14.5],[-34,11],[3,-17.5],[-28,-17.5]],
+  grass:[[0,12],[-20,8],[20,6],[-8,-12],[12,12]],
+  island:[[0,206],[6,214],[-6,214],[0,218]],
+};
+function bugKindsNow(){
+  return Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='bug');
+}
+function spawnOneBug(){
+  const onIsland=ISLAND_ON;
+  let pool=bugKindsNow().filter(speciesAvailable);
+  if(onIsland) pool=pool.filter(id=>['bug_ageha','bug_kuroageha','bug_kabuto','bug_kuwagata','bug_mitsubachi','bug_kaeru'].includes(id));
+  if(!pool.length) pool=['bug_dangomushi'];
+  const kind=pickSpecies(pool);
+  const hab=onIsland?'island':(SPECIES[kind]&&SPECIES[kind].habitat)||'grass';
+  const spot=pick(HABITAT_SPOTS[hab]||HABITAT_SPOTS.grass);
+  const x=spot[0]+rand(-3.5,3.5), z=spot[1]+rand(-2.5,2.5);
+  const g=makeBug(kind);
+  g.position.set(x,rand(0.8,1.6),z);
+  scene.add(g);
+  const rec={kind,group:g,pos:g.position,t:rand(100),center:{x,z},caught:false};
+  bugs.push(rec);
+  return rec;
+}
 function spawnBugs(){
   bugs.forEach(b=>scene.remove(b.group)); bugs.length=0;
-  const h=gameHour(), night=h>=18.5||h<5;
-  const kinds=night?['bug_hotaru','bug_hotaru','bug_kabuto']:['bug_chou','bug_ageha','bug_tento','bug_tonbo','bug_chou'];
-  kinds.forEach(kind=>{
-    const g=makeBug(kind);
-    const x=rand(-20,20),z=rand(-16,14);
-    g.position.set(x,rand(0.8,1.6),z);
-    scene.add(g);
-    bugs.push({kind,group:g,pos:g.position,t:rand(100),center:{x,z},caught:false});
-  });
+  const n=weatherOf()==='snow'?3:weatherOf()==='rain'?5:7;
+  for(let i=0;i<n;i++) spawnOneBug();
 }
 spawnBugs();
 
 /* ---------- 家の中（模様替え） ---------- */
 const interior=new THREE.Group(); interior.visible=false; scene.add(interior);
-const ROOM={w:9,d:8}; // x:-4.5..4.5 z:-4..4
+const HOME_SIZES=[{w:9,d:8},{w:11,d:9},{w:13,d:10},{w:15,d:11}];
+const HOME_COSTS=[10000,30000,80000,180000]; // 頭金→増築1→2→3
+function homeRoom(){ return HOME_SIZES[clamp(S.houseLevel||0,0,3)]; }
+let ROOM={w:9,d:8};
 let roomWallMat,roomFloorMat;
 {
   roomFloorMat=new THREE.MeshStandardMaterial({map:floorTexture([4,4]),roughness:0.72,
@@ -2233,6 +2858,14 @@ let roomWallMat,roomFloorMat;
   const roomLight=new THREE.PointLight(0xffe2b0,14,16,1.6);
   roomLight.position.set(0,4.2,0.5); interior.add(roomLight);
 }
+const homeShell=new THREE.Group();
+[...interior.children].forEach(c=>homeShell.add(c));
+interior.add(homeShell);
+function applyHomeSize(){
+  ROOM=homeRoom();
+  homeShell.scale.set(ROOM.w/9,1,ROOM.d/8);
+}
+applyHomeSize();
 function buildFurniture(id){
   const g=new THREE.Group();
   const wood=woodMat(0xa9743f), wood2=woodMat(0xc08a4e);
@@ -2293,6 +2926,33 @@ function buildFurniture(id){
     const scr=box(screenMat,1.55,0.92,0.16,0,1.35,0.01); scr.castShadow=false; g.add(scr);
     g.add(ball(clay(0xffd166),0.17,0.17,0.05,-0.45,1.58,0.1));
     g.add(ball(clay(0x5da85f),0.5,0.22,0.05,0.1,1.08,0.1));
+  }else if(id==='sofa'){
+    const fab=fabricMat('dot',0x7ec8e3,0xffffff);
+    g.add(box(fab,2.5,0.62,1.15,0,0.55,0));
+    g.add(box(fab,2.5,1.05,0.34,0,1.15,-0.46));
+    [-1.18,1.18].forEach(x=>g.add(ball(fab,0.34,0.55,0.62,x,0.95,0)));
+    [-0.6,0.6].forEach(x=>g.add(ball(fabricMat('check',0xffd166,0xffffff),0.42,0.42,0.2,x,1.0,-0.25)));
+  }else if(id==='piano'){
+    g.add(box(clay(0x4a3b2c),2.3,1.5,0.85,0,1.05,-0.15));
+    g.add(box(clay(0xffffff),2.05,0.14,0.5,0,0.92,0.42));
+    for(let i=0;i<10;i++) g.add(box(clay(0x2e2a26),0.11,0.16,0.3,-0.9+i*0.2,0.98,0.5));
+    [-0.95,0.95].forEach(x=>g.add(box(clay(0x4a3b2c),0.18,0.62,0.7,x,0.31,0)));
+    g.add(box(wood,1.15,0.16,0.45,0,0.58,1.05));
+  }else if(id==='aquarium'){
+    g.add(box(wood,1.9,0.75,0.85,0,0.38,0));
+    const glass=new THREE.MeshStandardMaterial({color:0x9fd8ef,transparent:true,opacity:0.55,roughness:0.15});
+    const tank=box(glass,1.8,1.05,0.78,0,1.32,0); tank.castShadow=false; g.add(tank);
+    g.add(ball(clay(0xf58a2a),0.2,0.13,0.09,-0.4,1.35,0.1));
+    g.add(ball(clay(0xe56b6f),0.17,0.11,0.08,0.35,1.55,-0.08));
+    g.add(ball(clay(0x4f9e4d),0.14,0.4,0.14,0.68,1.15,0.12));
+  }else if(id==='fireplace'){
+    g.add(box(stoneMat(0xb0765a,[3,3]),1.9,2.5,0.8,0,1.25,-0.2));
+    g.add(box(clay(0x3a2e26),1.05,1.05,0.3,0,0.72,0.24));
+    const flameMat=new THREE.MeshStandardMaterial({color:0xffa63c,emissive:0xff7a1e,emissiveIntensity:1.6});
+    lampMats.push(flameMat);
+    const fl=ball(flameMat,0.34,0.52,0.2,0,0.72,0.34); fl.castShadow=false; g.add(fl);
+    g.add(box(wood2,2.15,0.18,0.95,0,2.58,-0.2));
+    g.add(cyl(wood,0.13,0.9,0,0.3,0.36));
   }
   return g;
 }
@@ -2307,11 +2967,291 @@ function refreshPlaced(){
 }
 refreshPlaced();
 
+/* ---------- 入室できる室内（住民の家・店・役場・博物館） ---------- */
+const interiors={}; // id -> {group,w,d,label,exit:{x,z},npcId}
+function makeRoomShell(w,d,wallColor,pattern,floorRepeat=[4,4]){
+  const g=new THREE.Group();
+  const floorMat=new THREE.MeshStandardMaterial({map:floorTexture(floorRepeat),roughness:0.72});
+  const floor=mesh(BOX,floorMat,0,-0.11,1.8); floor.scale.set(w+1.6,0.22,d+5.4);
+  floor.castShadow=false; g.add(floor);
+  const wallMatI=new THREE.MeshStandardMaterial({map:wallpaperTexture(wallColor,pattern),roughness:0.96});
+  const back=mesh(BOX,wallMatI,0,3.4,-d/2-0.25); back.scale.set(w+1.6,7.2,0.5); back.castShadow=false; g.add(back);
+  [-1,1].forEach(s=>{
+    const side=mesh(BOX,wallMatI,s*(w/2+0.25),3.4,0); side.scale.set(0.5,7.2,d+1.6);
+    side.castShadow=false; g.add(side);
+  });
+  const winMat=new THREE.MeshStandardMaterial({color:0xbfe6f5,emissive:0x9fd4ee,emissiveIntensity:0.5,roughness:0.3});
+  windowMats.push(winMat);
+  [-w/4,w/4].forEach(wx=>{
+    g.add(box(clay(0xffffff),1.85,1.85,0.16,wx,3.15,-d/2+0.05));
+    const win=box(winMat,1.58,1.58,0.18,wx,3.15,-d/2+0.06); win.castShadow=false; g.add(win);
+    g.add(box(clay(0xffffff),0.1,1.58,0.2,wx,3.15,-d/2+0.07));
+  });
+  const doorG=new THREE.Group(); doorG.position.set(w/2-1.1,0,d/2+0.4);
+  doorG.add(box(clay(0x7a4f2c),1.3,2.5,0.18,0,1.25,0));
+  doorG.add(ball(clay(0xffd166),0.1,0.1,0.1,0.45,1.25,-0.14));
+  g.add(doorG);
+  const lampMat=new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffdf9e,emissiveIntensity:0.9});
+  lampMats.push(lampMat);
+  g.add(cyl(clay(0x8a6a52),0.04,1.0,0,5.1,0.6));
+  const shade=mesh(new THREE.CylinderGeometry(0.27,0.56,0.52,16),lampMat,0,4.55,0.6);
+  shade.castShadow=false; g.add(shade);
+  const light=new THREE.PointLight(0xffe2b0,14,18,1.6);
+  light.position.set(0,4.2,0.4); g.add(light);
+  g.visible=false; scene.add(g);
+  return g;
+}
+function furnishRoom(g,list){
+  list.forEach(([id,x,z,rot=0])=>{
+    const f=buildFurniture(id); f.position.set(x,0,z); f.rotation.y=rot; g.add(f);
+  });
+}
+/* 住民の家（性格で家具と壁紙が違う） */
+const VILLAGER_ROOMS={
+  mochi:{wall:0xf6cfda,pattern:'dot',items:[['rug',0,0],['bed',-2.6,-2.2,Math.PI/2],['table',1.8,-1.6],['chair',1.8,0.2,Math.PI],['plant',3.2,-2.6],['lamp',-3.3,1.8]]},
+  ponta:{wall:0xcfe6c4,pattern:'stripe',items:[['rug',0,0.4],['sofa',0,-2.4],['table',0,-0.7],['shelf',-3.4,-2.4],['plant',3.3,-2.5],['tv',2.6,1.6,-Math.PI/2]]},
+  himari:{wall:0xfff0b8,pattern:'dot',items:[['rug',0,0],['piano',-2.2,-2.5],['chair',-2.2,-0.9,Math.PI],['table',2.2,-1.8],['plant',3.4,0.8],['lamp',3.2,-2.8]]},
+  gon:{wall:0xd8c8b0,pattern:'stripe',items:[['rug',0,0.2],['bed',2.7,-2.2,-Math.PI/2],['table',-1.8,-1.8],['chair',-1.8,0,Math.PI],['fireplace',-3.5,-2.6,Math.PI/2],['shelf',3.4,1.4,-Math.PI/2]]},
+  yuki:{wall:0xe4dcf2,pattern:'star',items:[['rug',0,0],['shelf',-3.4,-2.4],['sofa',1.4,-2.3],['table',1.4,-0.7],['plant',3.4,-2.6],['lamp',-3.3,1.6],['aquarium',3.3,1.2,-Math.PI/2]]},
+  miso:{wall:0xbfe0f2,pattern:'stripe',items:[['rug',0,0.3],['aquarium',-2.6,-2.6],['sofa',1.8,-2.2],['table',0.4,-0.5],['bed',3.0,1.4,-Math.PI/2],['plant',-3.4,1.8]]},
+};
+VILLAGERS.forEach(v=>{
+  const spec=VILLAGER_ROOMS[v.id];
+  const g=makeRoomShell(9,8,spec.wall,spec.pattern);
+  furnishRoom(g,spec.items);
+  interiors['villager_'+v.id]={group:g,w:9,d:8,label:v.name+'の家',
+    exit:{x:v.home[0],z:v.home[1]+3.6},npcId:v.id};
+});
+/* 商店の室内（棚・カウンター・店主ポポ） */
+{
+  const g=makeRoomShell(12,9,0xd8ecf7,'stripe',[5,4]);
+  // 商品棚（3列）
+  [-3.6,0,3.6].forEach(sx=>{
+    const shelf=new THREE.Group(); shelf.position.set(sx,0,-2.9);
+    shelf.add(box(woodMat(0xa9743f),2.9,2.5,0.7,0,1.25,0));
+    [0.6,1.35,2.1].forEach(y=>{
+      shelf.add(box(woodMat(0xc08a4e),2.7,0.12,0.85,0,y,0.08));
+      for(let i=0;i<5;i++)
+        shelf.add(ball(clay(pick([0xf58a2a,0xe5453c,0x7ec8e3,0xffd166,0x5da85f,0xf2a7bb])),
+          0.21,0.21,0.21,-1.05+i*0.53,y+0.32,0.16));
+    });
+    g.add(shelf);
+  });
+  // カウンターとレジ
+  const counter=new THREE.Group(); counter.position.set(0,0,0.4);
+  counter.add(box(woodMat(0x8a5a38),5.6,1.15,1.0,0,0.58,0));
+  counter.add(box(woodMat(0xc08a4e),5.9,0.16,1.25,0,1.22,0));
+  counter.add(box(clay(0x4a5a52),0.85,0.7,0.7,1.7,1.65,-0.1));
+  counter.add(box(clay(0xbfe6f5),0.6,0.4,0.1,1.7,1.85,0.28));
+  counter.add(ball(clay(0xffd166),0.16,0.16,0.16,-1.6,1.45,0.1));
+  g.add(counter);
+  furnishRoom(g,[['plant',-5.2,2.6],['plant',5.2,2.6],['rug',0,2.8],['lamp',-5.3,-3.4],['lamp',5.3,-3.4]]);
+  interiors.shop={group:g,w:12,d:9,label:'うみかぜ商店',exit:{x:7.5,z:11.4},npcId:'shopkeeper'};
+}
+/* 役場の室内（受付カウンター・掲示板・金庫） */
+{
+  const g=makeRoomShell(12,9,0xf6e8d2,'dot',[5,4]);
+  const counter=new THREE.Group(); counter.position.set(0,0,-0.6);
+  counter.add(box(woodMat(0x7a5a3c),6.4,1.2,1.05,0,0.6,0));
+  counter.add(box(woodMat(0xc08a4e),6.7,0.16,1.3,0,1.28,0));
+  counter.add(box(clay(0xffffff),0.9,0.08,0.65,-1.8,1.4,0.1));
+  counter.add(box(clay(0xe56b6f),0.5,0.3,0.4,1.9,1.5,0));
+  g.add(counter);
+  const board=box(texMat('townboard',signTexture('むらだより','おしらせ'),{rough:0.85}),3.4,2.0,0.14,-3.9,2.9,-4.35);
+  g.add(board);
+  const safe=box(clay(0x5a6a72),1.5,1.7,1.1,4.6,0.85,-3.6); g.add(safe);
+  const dial=cyl(clay(0xd9a83c),0.3,0.14,4.6,1.05,-3.0); dial.rotation.x=Math.PI/2; g.add(dial);
+  furnishRoom(g,[['sofa',-3.6,2.4,Math.PI],['table',-3.6,3.6],['plant',5.2,2.8],['rug',0,2.6],['shelf',5.3,-1.2,-Math.PI/2]]);
+  interiors.townhall={group:g,w:12,d:9,label:'役場',exit:{x:-18,z:-9.2},npcId:'secretary'};
+}
+/* 博物館の室内（水槽・虫ケース・化石展示） */
+const museumFish=[];
+{
+  const g=makeRoomShell(14,10,0xe8e4d2,'stripe',[6,4]);
+  // 大水槽（魚が泳ぐ）
+  const tank=new THREE.Group(); tank.position.set(-3.8,0,-3.4);
+  tank.add(box(woodMat(0x7a5a3c),5.6,0.7,1.5,0,0.35,0));
+  const waterBox=box(new THREE.MeshStandardMaterial({color:0x3a9fd8,transparent:true,opacity:0.5,roughness:0.15}),
+    5.4,2.5,1.35,0,1.95,0);
+  waterBox.castShadow=false; tank.add(waterBox);
+  for(let i=0;i<7;i++){
+    const fish=new THREE.Group();
+    const fc=pick([0xf58a2a,0xe5453c,0xffd166,0x7ec8e3,0xf2a7bb]);
+    fish.add(ball(clay(fc),0.42,0.2,0.13,0,0,0));
+    const tail=ball(clay(fc),0.2,0.26,0.05,-0.5,0,0); fish.add(tail);
+    fish.add(ball(clay(0x33302e),0.05,0.05,0.05,0.3,0.07,0.11));
+    fish.position.set(rand(-2.2,2.2),rand(1.1,2.9),rand(-0.35,0.35));
+    tank.add(fish);
+    museumFish.push({group:fish,baseY:fish.position.y,t:rand(10),dir:Math.random()<0.5?1:-1});
+  }
+  g.add(tank);
+  // 虫ケース
+  const bugCase=new THREE.Group(); bugCase.position.set(3.6,0,-3.6);
+  bugCase.add(box(woodMat(0x8a5a38),4.6,0.75,1.3,0,0.38,0));
+  const glass=box(new THREE.MeshStandardMaterial({color:0xd8f2fb,transparent:true,opacity:0.35,roughness:0.12}),
+    4.4,1.9,1.15,0,1.75,0);
+  glass.castShadow=false; bugCase.add(glass);
+  bugCase.add(ball(leafMat(0x4fae52),1.7,0.5,0.45,0,0.95,0));
+  for(let i=0;i<5;i++){
+    const b=ball(clay(pick([0xff8fab,0x7ec8e3,0xffd166,0xffffff])),0.2,0.1,0.26,
+      -1.7+i*0.85,1.55+Math.sin(i*2)*0.35,0.15);
+    bugCase.add(b);
+  }
+  g.add(bugCase);
+  // 化石の骨格展示
+  const fossil=new THREE.Group(); fossil.position.set(0,0,0.6);
+  fossil.add(cyl(stoneMat(0xc9c2b4,[4,1]),2.5,0.45,0,0.23,0));
+  const bone=clay(0xf3ead2);
+  const spine=cyl(bone,0.13,3.4,0,1.75,0); spine.rotation.z=1.25; fossil.add(spine);
+  for(let i=0;i<5;i++){
+    const rib=mesh(new THREE.TorusGeometry(0.78-i*0.08,0.07,8,20,Math.PI),bone,-1.15+i*0.58,1.55,0);
+    fossil.add(rib);
+  }
+  fossil.add(ball(bone,0.55,0.42,0.62,-1.95,2.35,0));
+  [[-0.9,0.35],[0.9,0.35],[-0.9,-0.35],[0.9,-0.35]].forEach(([lx,lz])=>
+    fossil.add(cyl(bone,0.11,1.25,lx,0.95,lz)));
+  g.add(fossil);
+  // 受付
+  const desk=new THREE.Group(); desk.position.set(5.4,0,1.8); desk.rotation.y=-Math.PI/2;
+  desk.add(box(woodMat(0x7a5a3c),3.2,1.15,1.0,0,0.58,0));
+  desk.add(box(woodMat(0xc08a4e),3.45,0.15,1.2,0,1.22,0));
+  g.add(desk);
+  furnishRoom(g,[['plant',-6.2,3.4],['plant',6.2,-3.8],['rug',0,3.2],['lamp',-6.3,-3.8]]);
+  interiors.museum={group:g,w:14,d:10,label:'はくぶつかん',exit:{x:36,z:-3.4},npcId:null};
+}
+function currentRoom(){
+  if(ui.inside==='home') return {w:homeRoom().w,d:homeRoom().d,label:'じぶんの家'};
+  return interiors[ui.inside]||null;
+}
+
 /* ---------- パーティクル（花びら・蛍・煙・噴水） ---------- */
 const particles=createParticles();
 scene.add(particles.group);
 smokeOrigins.slice(0,8).forEach((o,i)=>particles.smoke.uniforms.uOrigins.value[i].copy(o));
 particles.fountain.uniforms.uOrigins.value[0].set(0,3.25,2);
+
+/* ---------- 交配する花（ジョウロ） ---------- */
+const FLOWER_COLORS=[0xff8fab,0xffd166,0xffffff,0xe5453c,0xc39bd3,0x7fd4e8];
+const FLOWER_NAMES=['ピンク','きいろ','しろ','あか','むらさき','みずいろ'];
+if(!Array.isArray(S.flowers)){
+  S.flowers=[];
+  const beds=[[36,8],[38,6],[34,10],[-6.5,11.8],[7.5,12.2],[-13,-1.6],[13,-3.4]];
+  beds.forEach(([bx,bz],bi)=>{
+    for(let i=0;i<6;i++)
+      S.flowers.push({x:+(bx+rand(-1.8,1.8)).toFixed(1),z:+(bz+rand(-0.9,0.9)).toFixed(1),
+        c:(bi+i)%FLOWER_COLORS.length,watered:''});
+  });
+}
+const flowerGroup=new THREE.Group(); flowerGroup.userData.noMerge=true; worldGroup.add(flowerGroup);
+function refreshFlowers(){
+  while(flowerGroup.children.length) flowerGroup.remove(flowerGroup.children[0]);
+  const dummy=new THREE.Object3D(), col=new THREE.Color();
+  const n=Math.max(1,S.flowers.length);
+  const petalGeo=new THREE.SphereGeometry(1,10,7); petalGeo.scale(0.17,0.06,0.25);
+  const petals=new THREE.InstancedMesh(petalGeo,
+    bendify(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),{rim:0.3,detail:0.02}),n*5);
+  const centers=new THREE.InstancedMesh(new THREE.SphereGeometry(0.11,10,8),clay(0xffd94d),n);
+  const stemGeo=new THREE.CylinderGeometry(0.035,0.05,0.55,6); stemGeo.translate(0,0.27,0);
+  const stems=new THREE.InstancedMesh(stemGeo,clay(0x4f9e4d),n);
+  S.flowers.forEach((f,i)=>{
+    const gy=groundY(f.x,f.z), wet=f.watered===todayStr(), s=wet?1.35:1.1;
+    dummy.position.set(f.x,gy,f.z); dummy.rotation.set(0,i*1.7,0); dummy.scale.set(s,s,s);
+    dummy.updateMatrix(); stems.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(f.x,gy+0.58*s,f.z); dummy.updateMatrix();
+    centers.setMatrixAt(i,dummy.matrix);
+    for(let k=0;k<5;k++){
+      const a=i*1.7+k/5*TAU;
+      dummy.position.set(f.x+Math.cos(a)*0.21*s,gy+0.55*s,f.z+Math.sin(a)*0.21*s);
+      dummy.rotation.set(0.35,-a+Math.PI/2,0); dummy.scale.set(s,s,s); dummy.updateMatrix();
+      petals.setMatrixAt(i*5+k,dummy.matrix);
+      petals.setColorAt(i*5+k,col.set(FLOWER_COLORS[f.c]||0xff8fab));
+    }
+  });
+  petals.count=S.flowers.length*5; centers.count=S.flowers.length; stems.count=S.flowers.length;
+  flowerGroup.add(petals,centers,stems);
+}
+refreshFlowers();
+function breedFlowers(){
+  const today=todayStr();
+  if(S.flowerDay===today) return;
+  const watered=S.flowers.filter(f=>f.watered&&f.watered!==today);
+  let born=0;
+  watered.forEach(f=>{
+    if(born>=6||S.flowers.length>=140) return;
+    const near=S.flowers.filter(o=>o!==f&&Math.hypot(o.x-f.x,o.z-f.z)<2.2);
+    if(!near.length||Math.random()<0.45) return;
+    const mate=pick(near);
+    const nx=+(f.x+rand(-1.1,1.1)).toFixed(1), nz=+(f.z+rand(-1.1,1.1)).toFixed(1);
+    if(isWater(nx,nz)) return;
+    // 交配: 親の色を混ぜる（同色同士はまれに新しい色）
+    const c=f.c===mate.c?(Math.random()<0.3?randi(0,FLOWER_COLORS.length-1):f.c)
+      :(Math.random()<0.5?f.c:mate.c);
+    S.flowers.push({x:nx,z:nz,c,watered:''}); born++;
+  });
+  S.flowers.forEach(f=>{ if(f.watered!==today) f.watered=''; });
+  S.flowerDay=today;
+  if(born){ refreshFlowers(); save(); }
+}
+
+/* ---------- 植えた木（苗の移植） ---------- */
+function spawnPlantedTree(pt){
+  const age=pt.day===todayStr()?0:1;
+  const g=makeTree(pt.x,pt.z,{pine:false});
+  g.scale.setScalar(age?0.85:0.42);
+  return g;
+}
+S.plantedTrees.forEach(spawnPlantedTree);
+
+/* ---------- 風船プレゼント（パチンコ） ---------- */
+const balloon={group:null,pos:new THREE.Vector3(),active:false,timer:rand(50,110),falling:false,vy:0};
+function spawnBalloon(){
+  if(balloon.group) scene.remove(balloon.group);
+  const g=new THREE.Group();
+  const cols=[0xe56b6f,0x7ec8e3,0xffd166];
+  [-0.42,0,0.42].forEach((dx,i)=>{
+    const b=ball(clay(cols[i]),0.52,0.62,0.52,dx,1.55+((i===1)?0.35:0),0);
+    b.castShadow=false; g.add(b);
+    const str=cyl(clay(0xffffff),0.02,1.15,dx*0.55,0.72,0);
+    str.rotation.z=dx*0.5; g.add(str);
+  });
+  const boxM=box(fabricMat('check',0xe56b6f,0xffffff),0.85,0.7,0.85,0,0,0); g.add(boxM);
+  g.add(box(clay(0xffd166),0.92,0.16,0.92,0,0.38,0));
+  g.add(box(clay(0xffd166),0.2,0.74,0.9,0,0,0));
+  balloon.pos.set(-46,rand(7.5,9.5),rand(-14,12));
+  g.position.copy(balloon.pos);
+  scene.add(g);
+  balloon.group=g; balloon.active=true; balloon.falling=false; balloon.vy=0;
+  toast('風船プレゼントが流れてきた！パチンコで落とそう',3200);
+}
+function updateBalloon(dt,t){
+  if(!balloon.active){
+    balloon.timer-=dt;
+    if(balloon.timer<=0&&ui.started&&!ui.inside&&!ui.intro) spawnBalloon();
+    return;
+  }
+  if(balloon.falling){
+    balloon.vy+=7*dt;
+    balloon.pos.y-=balloon.vy*dt;
+    balloon.group.rotation.z=Math.sin(t*6)*0.24;
+    const gy=groundY(balloon.pos.x,balloon.pos.z)+0.45;
+    if(balloon.pos.y<=gy){
+      balloon.pos.y=gy; balloon.active=false; balloon.timer=rand(150,280);
+      AudioSys.thud();
+      const g=balloon.group;
+      pickups.push({x:balloon.pos.x,z:balloon.pos.z,item:'gift',group:g,taken:false,gift:true,sceneLevel:true});
+      toast('プレゼントが落ちた！拾ってみよう');
+    }
+  }else{
+    balloon.pos.x+=dt*1.55;
+    balloon.pos.y+=Math.sin(t*1.4)*dt*0.35;
+    balloon.group.rotation.z=Math.sin(t*1.1)*0.08;
+    if(balloon.pos.x>47){
+      balloon.active=false; balloon.timer=rand(120,240);
+      scene.remove(balloon.group); balloon.group=null;
+    }
+  }
+  if(balloon.group) balloon.group.position.copy(balloon.pos);
+}
 
 /* ---------- UI 状態 ---------- */
 document.querySelectorAll('[data-icon]').forEach(el=>{
@@ -2371,6 +3311,242 @@ function advanceDialogue(){
 }
 $('#dialogue').addEventListener('pointerdown',e=>{ e.stopPropagation(); advanceDialogue(); });
 
+/* ============================================================
+   フェーズ2: システム増量（収集・住民関係・経済・季節天気・島・村づくり）
+   参考: docs/expansion-research.md（qamotech/pi の日付シード天気・図鑑、
+   konbini-town-3d の季節/積雪、worldweft の「ルールが正・文は演出」、
+   game-buildagon の環境のご褒美、goozz-ui の厚い粘土ボタン）
+   ============================================================ */
+function sellPrice(id){
+  const it=ITEMS[id]; if(!it) return 0;
+  let p=it.price;
+  if(dailyShopStock().hot===id) p*=2;
+  if(S.ordinance==='beauty') p=Math.floor(p*1.1);
+  return p;
+}
+let _shopCache={day:'',stock:null};
+function dailyShopStock(){
+  const day=todayStr();
+  if(_shopCache.day===day) return _shopCache.stock;
+  const seeded=(arr,n,salt)=>{
+    const copy=[...arr], out=[];
+    for(let i=0;i<n&&copy.length;i++){
+      const idx=Math.floor(dateSeed(day+salt+i)*copy.length);
+      out.push(copy.splice(idx,1)[0]);
+    }
+    return out;
+  };
+  const furniture=seeded(Object.keys(FURNITURE),5,'fur');
+  const clothing=seeded(Object.keys(CLOTHING).filter(id=>id!=='hat_none'),4,'clo');
+  const hotPool=Object.keys(ITEMS).filter(id=>['fish','bug','fruit'].includes(ITEMS[id].kind));
+  const stock={furniture,clothing,sale:furniture[0],
+    hot:hotPool[Math.floor(dateSeed(day+'hot')*hotPool.length)]};
+  _shopCache={day,stock};
+  return stock;
+}
+function eventOf(){
+  const m=gameMonth();
+  if(m>=3&&m<=4) return {id:'sakura',name:'さくらまつり',desc:'桜が咲いて、花びらが舞っているよ。'};
+  if(m>=7&&m<=8) return {id:'summer',name:'なつまつり',desc:'夜は花火が上がるよ。島の大会もおすすめ。'};
+  if(m>=10&&m<=11) return {id:'harvest',name:'しゅうかくさい',desc:'果物と化石が豊作の季節だよ。'};
+  if(m===12||m===1) return {id:'snow',name:'ゆきまつり',desc:'村が雪化粧。あたたかくして出かけよう。'};
+  return null;
+}
+function todayNotice(){
+  const ev=eventOf(), wth=weatherOf();
+  const parts=[`${SEASON_LABEL[seasonOf()]}の${villageName()}、天気は${WEATHER_LABEL[wth]}。`];
+  if(ev) parts.push(`「${ev.name}」開催中。${ev.desc}`);
+  parts.push(`今日の高額買取は${ITEMS[dailyShopStock().hot].name}（2倍）。`);
+  const bday=villagers.find(v=>BIRTHDAYS[v.id]===`${new Date().getMonth()+1}-${new Date().getDate()}`);
+  if(bday) parts.push(`今日は${bday.name}の誕生日！プレゼントをあげよう。`);
+  if(wth==='rain') parts.push('雨の日は魚が早く食いつくよ。');
+  return parts.join(' ');
+}
+function mapSvg(){
+  const X=x=>((x+46)/92*340+10).toFixed(1), Y=z=>((z+46)/72*250+8).toFixed(1);
+  const dot=(x,z,c,r=5)=>`<circle cx="${X(x)}" cy="${Y(z)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  const label=(x,z,t)=>`<text x="${X(x)}" y="${Y(z)}" font-size="10.5" font-weight="800" fill="#4a3b2c" text-anchor="middle">${t}</text>`;
+  return `<svg class="mapSvg" viewBox="0 0 360 268" role="img" aria-label="村の地図">
+    <rect width="360" height="268" fill="#a8dcf2"/>
+    <rect x="8" y="6" width="344" height="196" rx="26" fill="#79c47d"/>
+    <rect x="8" y="196" width="344" height="34" fill="#f2ddae"/>
+    <rect x="8" y="228" width="344" height="40" fill="#63c7e0"/>
+    <rect x="8" y="${Y(-22.4)}" width="344" height="11" fill="#63c7e0"/>
+    <ellipse cx="${X(-17)}" cy="${Y(10)}" rx="17" ry="14" fill="#63c7e0"/>
+    <ellipse cx="${X(-34)}" cy="${Y(6)}" rx="18" ry="15" fill="#63c7e0"/>
+    <rect x="${X(-1.6)}" y="8" width="12" height="196" fill="#eedcb2"/>
+    <circle cx="${X(0)}" cy="${Y(2)}" r="19" fill="#e9d9b8"/>
+    ${dot(-36,-6,'#3e7d46',9)}${label(-36,-11,'西の森')}
+    ${dot(-35,12,'#ffb84d',6)}${label(-35,16.5,'キャンプ')}
+    ${dot(36,-8,'#4a7a9e',7)}${label(36,-13,'博物館')}
+    ${dot(38,8,'#ff8fab',8)}${label(33,13,'花畑・果樹園')}
+    ${dot(0,-34,'#5da85f',8)}${label(0,-38.5,'北の丘・滝')}
+    ${dot(-18,-13,'#9b7ec8',6)}${label(-18,-17.5,'役場')}
+    ${dot(7.5,7.5,'#e56b6f',6)}${label(7.5,12,'お店')}
+    ${dot(-6.5,7.5,'#ffb84d',6)}${label(-6.5,12,'家')}
+    ${dot(31,20,'#8a5a38',6)}${label(25,15.5,'桟橋→島')}
+    ${ISLAND_ON?'':dot(player.pos.x,player.pos.z,'#e5453c',7)}
+    <g><ellipse cx="54" cy="246" rx="34" ry="15" fill="#f2ddae"/>
+    <circle cx="54" cy="240" r="9" fill="#5da85f"/>
+    <text x="54" y="252" font-size="10.5" font-weight="800" fill="#4a3b2c" text-anchor="middle">なんごく島</text>
+    ${ISLAND_ON?'<circle cx="54" cy="240" r="6" fill="#e5453c" stroke="#fff" stroke-width="2"/>':''}</g>
+    <text x="18" y="24" font-size="12" font-weight="900" fill="#fff">北 ↑</text>
+  </svg>`;
+}
+/* 手紙 */
+const LETTER_PRESETS=[
+  {label:'「元気？村は今日も平和だよ」',body:'元気にしてる？\n村は今日も平和だよ。\nまた話そうね。'},
+  {label:'「今度いっしょに釣りしよう」',body:'今度いっしょに釣りをしない？\n海辺で待ってるよ。'},
+  {label:'「ありがとう、いつも助かってる」',body:'いつもありがとう。\nあなたがいてくれて、村が明るいよ。'},
+  {label:'「おいしい果物、見つけたよ」',body:'おいしい果物を見つけたよ。\n今度おすそ分けするね。'},
+];
+function villagerById(id){ return villagers.find(v=>v.id===id); }
+function sendLetter(toId,presetIdx){
+  const v=villagerById(toId); if(!v) return;
+  const preset=LETTER_PRESETS[presetIdx]||LETTER_PRESETS[0];
+  S.sentLetters.push({to:toId,body:preset.body,day:todayStr(),replied:false});
+  S.friendship[toId]=(S.friendship[toId]||0)+1;
+  save(); addStat('letter'); AudioSys.jingle();
+  toast(`${v.name}に手紙を出した！返事は明日届くよ`);
+}
+function deliverLetters(){
+  const today=todayStr();
+  let arrived=0;
+  S.sentLetters.forEach(l=>{
+    if(!l.replied&&l.day!==today){
+      l.replied=true; arrived++;
+      const v=villagerById(l.to);
+      const gift=pick(['fruit_mikan','fruit_ringo','flower','shell','seed',null]);
+      S.letters.push({from:v?v.name:'だれか',day:today,read:false,gift,
+        body:`${playerName()}へ\n手紙ありがとう！うれしかったよ。\n${pick(['今日はいい天気で、散歩が気持ちよかった。','お店でかわいい家具を見つけたんだ。','海の音を聞きながら昼寝しちゃった。','あなたの村づくり、応援してるよ。'])}\nまた書いてね。\n${v?v.name:''}より`});
+    }
+  });
+  // 誕生日・イベントの手紙
+  const bdayKey=today+'-player-bday';
+  const d=new Date();
+  if(S.birthday&&S.birthday===`${d.getMonth()+1}-${d.getDate()}`&&
+     !S.letters.some(l=>l.key===bdayKey)){
+    S.letters.push({key:bdayKey,from:'村のみんな',day:today,read:false,gift:'fruit_momo',money:1000,
+      body:`${playerName()}村長、お誕生日おめでとう！\n村のみんなからプレゼントだよ。\nこれからもよろしくね。`});
+    arrived++;
+  }
+  if(arrived){ save(); updateMailBadge(); }
+  return arrived;
+}
+function updateMailBadge(){
+  const badge=$('#mailBadge'); if(!badge) return;
+  const n=S.letters.filter(l=>!l.read).length;
+  badge.textContent=n; badge.classList.toggle('hidden',n===0);
+}
+/* 貯金・ローン・公共事業 */
+function bankAction(action){
+  const move=(amount,fn,msg)=>{
+    if(amount<=0){ toast('金額が足りないよ'); return; }
+    fn(amount); updateMoney(); save(); AudioSys.coin(); toast(msg);
+  };
+  if(action==='dep1000') move(Math.min(1000,S.money),a=>{S.money-=a;S.savings+=a;},'1000コイン預けた');
+  else if(action==='dep10000') move(Math.min(10000,S.money),a=>{S.money-=a;S.savings+=a;},'10000コイン預けた');
+  else if(action==='wd1000') move(Math.min(1000,S.savings),a=>{S.savings-=a;S.money+=a;},'1000コイン引き出した');
+  else if(action==='wdall') move(S.savings,a=>{S.savings=0;S.money+=a;},'貯金を全部引き出した');
+  else if(action.startsWith('loan')){
+    const amount=action==='loanall'?Math.min(S.loan,S.money):Math.min(1000,S.loan,S.money);
+    move(amount,a=>{
+      S.money-=a; S.loan-=a;
+      if(S.loan<=0){ S.loan=0; S.houseLevel=Math.max(S.houseLevel||0,1);
+        homeGroup.scale.setScalar(1+S.houseLevel*0.09); applyHomeSize();
+        setTimeout(()=>toast('ローン完済！テントから家になったよ',3600),600);
+      }
+    },`ローンを${amount.toLocaleString()}コイン返した（残り${S.loan.toLocaleString()}）`);
+  }
+}
+function donateWork(id,amount){
+  const w=PUBLIC_WORKS[id]; if(!w||S.publicWorks.built[id]) return false;
+  const pay=Math.min(amount,S.money,w.cost-(S.publicWorks.donated[id]||0));
+  if(pay<=0){ toast('寄付できるコインがないよ'); return false; }
+  S.money-=pay; S.publicWorks.donated[id]=(S.publicWorks.donated[id]||0)+pay;
+  updateMoney(); AudioSys.coin();
+  if(S.publicWorks.donated[id]>=w.cost){
+    S.publicWorks.built[id]=todayStr();
+    buildPublicWork(id);
+    AudioSys.jingle();
+    toast(`公共事業「${w.name}」が完成した！`,4200);
+    checkAchievements();
+  }else toast(`「${w.name}」に${pay.toLocaleString()}コイン寄付した`);
+  save();
+  return true;
+}
+/* しぐさ・プレゼント・おつかい */
+let emoteState={kind:null,t:0};
+function doEmote(kind){
+  emoteState={kind,t:kind==='sit'?6:2.6};
+  setExpression(player.group.userData,kind==='dance'?'happy':kind);
+  AudioSys.pop();
+  const nearV=nearest(villagers.filter(x=>x.group.visible),4,v=>v.pos);
+  if(nearV&&kind!=='sit'){
+    setExpression(nearV.group.userData,'happy');
+    setTimeout(()=>setExpression(nearV.group.userData,'normal'),1800);
+  }
+  if(kind==='sleepy') toast('ちょっと眠い…家で寝ると回復するよ');
+}
+function giveGift(v,itemId){
+  if(!v||(S.bag[itemId]||0)<=0) return;
+  addItem(itemId,-1);
+  const isBirthday=BIRTHDAYS[v.id]===`${new Date().getMonth()+1}-${new Date().getDate()}`;
+  const gain=isBirthday?4:2;
+  S.friendship[v.id]=(S.friendship[v.id]||0)+gain; save();
+  setExpression(v.group.userData,'happy');
+  const reward=isBirthday?pick([800,1000,1500]):pick([0,0,300,500]);
+  showDialogue(v.name,[
+    isBirthday?`わあ、誕生日プレゼント！${ITEMS[itemId].name}、ありがとう！`:
+      `え、${ITEMS[itemId].name}をくれるの？ありがとう！`,
+    reward?`お礼に${reward}コインあげるね。`:'大切にするね。',
+  ],v.pitch,()=>{
+    setExpression(v.group.userData,'normal');
+    if(reward){ S.money+=reward; updateMoney(); save(); AudioSys.coin(); }
+    checkAchievements();
+  });
+}
+function questText(q){
+  const v=villagerById(q.from);
+  if(q.type==='deliver') return `${villagerById(q.to)?.name}に${ITEMS[q.item].name}を届けて`;
+  return `${ITEMS[q.item].name}を持ってきて`;
+}
+function maybeOfferQuest(v){
+  if(S.quests[v.id]||Math.random()>0.42) return null;
+  const type=pick(['fetch','fetch','deliver','catch']);
+  let item;
+  if(type==='catch') item=pickSpecies(Object.keys(ITEMS).filter(id=>
+    ['fish','bug'].includes(ITEMS[id].kind)&&speciesAvailable(id)));
+  else item=pick(['fruit_mikan','fruit_ringo','fruit_momo','shell','flower','kinoko','wood']);
+  const to=type==='deliver'?pick(villagers.filter(x=>x.id!==v.id&&!S.movedOut[x.id])).id:null;
+  const q={from:v.id,type,item,to,reward:Math.max(400,ITEMS[item].price*3),day:todayStr()};
+  S.quests[v.id]=q; save();
+  return q;
+}
+function completeQuestIfPossible(v){
+  // 配達先として話しかけられた場合
+  const deliverQ=Object.values(S.quests).find(q=>q.type==='deliver'&&q.to===v.id);
+  if(deliverQ&&(S.bag[deliverQ.item]||0)>0){
+    addItem(deliverQ.item,-1);
+    delete S.quests[deliverQ.from];
+    S.friendship[v.id]=(S.friendship[v.id]||0)+2;
+    S.friendship[deliverQ.from]=(S.friendship[deliverQ.from]||0)+2;
+    S.money+=deliverQ.reward; updateMoney(); save(); addStat('quest');
+    return [`あ、${ITEMS[deliverQ.item].name}！${villagerById(deliverQ.from)?.name}からだね。ありがとう！`,
+      `お礼に${deliverQ.reward}コイン渡すね。`];
+  }
+  const q=S.quests[v.id];
+  if(q&&q.type!=='deliver'&&(S.bag[q.item]||0)>0){
+    addItem(q.item,-1);
+    delete S.quests[v.id];
+    S.friendship[v.id]=(S.friendship[v.id]||0)+3;
+    S.money+=q.reward; updateMoney(); save(); addStat('quest');
+    return [`${ITEMS[q.item].name}、持ってきてくれたんだ！助かったよ。`,
+      `お礼に${q.reward}コインあげるね。また頼んでいい？`];
+  }
+  return null;
+}
+
 /* パネル */
 function openPanel(kind){
   ui.mode='panel'; ui.panelKind=kind;
@@ -2388,66 +3564,240 @@ function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function renderPanel(){
   const body=$('#panelBody'), title=$('#panelTitle'), kind=ui.panelKind;
   if(kind==='bag'){
-    title.innerHTML=iconSvg('bag')+' もちもの';
-    const entries=Object.entries(S.bag);
-    if(!entries.length){ body.innerHTML='<p class="panelNote">まだ何も持っていないよ。釣りや虫とり、果物集めをしてみよう！</p>'; return; }
-    body.innerHTML='<p class="panelNote">お店で売るとコインになるよ。</p><div class="grid">'+
-      entries.map(([id,n])=>{ const it=ITEMS[id];
-        return `<div class="cell"><div class="ic">${itemIconSvg(id,it.kind)}</div><div class="nm">${esc(it.name)}</div><div class="ct">×${n}・${it.price}コイン</div></div>`;
-      }).join('')+'</div>';
+    title.innerHTML=iconSvg('bag')+' ポケット';
+    const tab=ui.bagTab||'items';
+    const tabs=`<div class="seg">${[['items','もちもの'],['clothes','ふく・ぼうし'],['emote','しぐさ']].map(([t,l])=>
+      `<button data-bagtab="${t}" class="${tab===t?'on':''}">${l}</button>`).join('')}</div>`;
+    if(tab==='clothes'){
+      const owned=S.clothing.owned||[];
+      body.innerHTML=tabs+'<p class="panelNote">服と帽子はお店の日替わりで買えるよ。髪型・髪色もお店で変えられる。</p>'+
+        (owned.length?owned.map(id=>{ const c=CLOTHING[id]; if(!c) return '';
+          const wearing=c.kind==='shirt'?S.clothing.shirt===id:S.clothing.hat===c.hat;
+          return `<div class="row"><div class="ic"><span class="icBadge" style="--tint:#f2a7bb">${iconSvg(c.kind==='shirt'?'shirt':'hat')}</span></div>
+            <div class="grow"><div class="nm">${esc(c.name)}</div><div class="sub">${c.kind==='shirt'?'ふく':'ぼうし'}</div></div>
+            <button data-wear="${id}" ${wearing?'disabled':''}>${wearing?'着てる':'着る'}</button></div>`; }).join('')
+          :'<p class="panelNote">まだ服を持っていないよ。うみかぜ商店をのぞいてみて。</p>');
+      body.querySelectorAll('[data-wear]').forEach(b=>b.addEventListener('click',()=>{
+        const c=CLOTHING[b.dataset.wear];
+        if(c.kind==='shirt') S.clothing.shirt=b.dataset.wear; else S.clothing.hat=c.hat;
+        save(); applyPlayerLook(); AudioSys.jingle(); toast(`${c.name}に着替えた！`); renderPanel();
+      }));
+    }else if(tab==='emote'){
+      body.innerHTML=tabs+'<p class="panelNote">しぐさで気持ちを表そう。住民の前でやると反応してくれるかも。</p>'+
+        [['happy','わらう'],['dance','おどる'],['sit','すわる'],['sleepy','ねむる'],['surprise','びっくり'],['sad','しょんぼり']]
+        .map(([e,l])=>`<button class="wideBtn soft" data-emote="${e}">${l}</button>`).join('');
+      body.querySelectorAll('[data-emote]').forEach(b=>b.addEventListener('click',()=>{
+        closePanel(); doEmote(b.dataset.emote);
+      }));
+    }else{
+      const entries=Object.entries(S.bag);
+      const nearV=nearest(villagers.filter(x=>x.group.visible),3.2,v=>v.pos);
+      body.innerHTML=tabs+`<p class="panelNote">持ち物 ${bagCount()} こ。お店で売るとコインになるよ。${nearV?`${nearV.name}にプレゼントもできるよ。`:''}</p>`+
+        (entries.length?'<div class="grid">'+entries.map(([id,n])=>{ const it=ITEMS[id];
+          const usable=(id==='seed'||id==='sapling')&&!ui.inside;
+          const edible=it.kind==='fruit'||id==='kinoko';
+          return `<div class="cell"><div class="ic">${itemIconSvg(id,it.kind)}</div><div class="nm">${esc(it.name)}</div><div class="ct">×${n}・${it.price}コイン</div>
+            ${usable?`<button data-plant="${id}">うえる</button>`:''}
+            ${edible?`<button data-eat="${id}">たべる</button>`:''}
+            ${nearV?`<button data-gift="${id}">あげる</button>`:''}</div>`;
+        }).join('')+'</div>'
+        :'<p class="panelNote">まだ何も持っていないよ。釣りや虫とり、果物集めをしてみよう！</p>');
+      body.querySelectorAll('[data-plant]').forEach(b=>b.addEventListener('click',()=>{
+        plantItem(b.dataset.plant); closePanel();
+      }));
+      body.querySelectorAll('[data-eat]').forEach(b=>b.addEventListener('click',()=>{
+        addItem(b.dataset.eat,-1); closePanel(); doEmote('happy');
+        toast(`${ITEMS[b.dataset.eat].name}、おいしい！`);
+      }));
+      body.querySelectorAll('[data-gift]').forEach(b=>b.addEventListener('click',()=>{
+        const id=b.dataset.gift; closePanel(); giveGift(nearV,id);
+      }));
+    }
+    body.querySelectorAll('[data-bagtab]').forEach(b=>b.addEventListener('click',()=>{
+      ui.bagTab=b.dataset.bagtab; AudioSys.pop(); renderPanel();
+    }));
+  }
+  else if(kind==='tools'){
+    title.innerHTML=iconSvg('tool')+' どうぐ';
+    body.innerHTML='<p class="panelNote">持ち替える道具を選んでね。持っていない道具はお店で買えるよ。</p>'+
+      '<div class="toolGrid">'+
+      TOOL_ORDER.map(id=>{ const t=TOOLS[id], owned=!!S.tools[id];
+        return `<button class="toolCell ${S.tool===id?'on':''}" data-tool="${id}" ${owned?'':'disabled'}>
+          ${iconSvg(t.icon)}<span>${esc(t.name)}</span>
+          <span class="sub">${owned?(S.tool===id?'持ってる':'持ち替える'):t.price+'コイン'}</span></button>`;
+      }).join('')+
+      `<button class="toolCell ${!S.tool?'on':''}" data-tool="">${iconSvg('hand')}<span>しまう</span><span class="sub">素手になる</span></button></div>`+
+      TOOL_ORDER.map(id=>`<div class="row"><div class="ic"><span class="icBadge" style="--tint:#5da85f">${iconSvg(TOOLS[id].icon)}</span></div>
+        <div class="grow"><div class="nm">${esc(TOOLS[id].name)}</div><div class="sub">${esc(TOOLS[id].desc)}</div></div></div>`).join('');
+    body.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{
+      equipTool(b.dataset.tool||null); closePanel();
+    }));
+  }
+  else if(kind==='museum'){
+    title.innerHTML=iconSvg('museum')+' はくぶつかん';
+    const donatable=Object.entries(S.bag).filter(([id])=>
+      ['fish','bug','fossil'].includes(ITEMS[id].kind));
+    const total=Object.keys(S.museum).length;
+    const catCount=k=>Object.keys(S.museum).filter(id=>ITEMS[id]&&ITEMS[id].kind===k).length;
+    const catTotal=k=>Object.keys(ITEMS).filter(id=>ITEMS[id].kind===k).length;
+    body.innerHTML=`<p class="panelNote">魚・虫・化石を寄贈すると展示されるよ。展示 ${total} 種類（魚 ${catCount('fish')}/${catTotal('fish')}・虫 ${catCount('bug')}/${catTotal('bug')}・化石 ${catCount('fossil')}/${catTotal('fossil')}）。化石がそろうと骨格展示が完成に近づくよ。</p>
+      <div class="secTitle">きぞうする</div>`+
+      (donatable.length? donatable.map(([id,n])=>{ const it=ITEMS[id];
+        return `<div class="row"><div class="ic">${itemIconSvg(id,it.kind)}</div>
+          <div class="grow"><div class="nm">${esc(it.name)} ×${n}</div>
+          <div class="sub">${S.museum[id]?'展示中':'まだ展示されていない'}</div></div>
+          <button data-donate="${id}">きぞう</button></div>`; }).join('')
+        :'<p class="panelNote">寄贈できるものがないみたい。釣りや虫とり、化石掘りをしてみて。</p>')
+      +`<div class="secTitle">てんじ中</div>`+
+      (total? '<div class="grid">'+Object.keys(S.museum).map(id=>{
+        const it=ITEMS[id];
+        return `<div class="cell"><div class="ic">${itemIconSvg(id,it.kind)}</div><div class="nm">${esc(it.name)}</div><div class="ct">展示中</div></div>`;
+      }).join('')+'</div>' : '<p class="panelNote">まだ何も展示されていないよ。</p>');
+    body.querySelectorAll('[data-donate]').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.donate;
+      addItem(id,-1);
+      const isNew=!S.museum[id]; S.museum[id]=true; S.dex[id]=true; save();
+      addStat('donate'); refreshMuseumExhibits();
+      AudioSys.jingle();
+      toast(isNew?`${ITEMS[id].name}を展示した！`:`${ITEMS[id].name}を寄贈した。ありがとう！`);
+      renderPanel();
+    }));
   }
   else if(kind==='dex'){
     title.innerHTML=iconSvg('book')+' ずかん';
-    const fish=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='fish');
-    const bug=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='bug');
+    const tab=ui.dexTab||'fish';
+    const groups={fish:'さかな',bug:'むし',fossil:'かせき'};
+    const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].kind===tab);
+    const hint=id=>{
+      const m=SPECIES[id]; if(!m) return '地面のキラキラを掘ろう';
+      const place={sea:'海',river:'川',pond:'池'}[m.place]||{flower:'花畑',forest:'森',pond:'池のそば',grass:'草むら'}[m.habitat]||'村';
+      const months=m.months?m.months.map(x=>x+'月').join('・'):'通年';
+      const hours=m.hours?`${m.hours[0]}時〜${m.hours[1]}時`:'いつでも';
+      return `${place}・${months}・${hours}${m.rain?'・雨で増える':''}`;
+    };
     const cell=id=>{ const it=ITEMS[id], got=S.dex[id];
-      return `<div class="cell"><div class="ic">${got?itemIconSvg(id,it.kind):itemIconSvg('unknown','bug')}</div><div class="nm">${got?esc(it.name):'？？？'}</div><div class="ct">${got?'つかまえた！':'まだ'}</div></div>`; };
-    body.innerHTML=`<div class="secTitle">さかな ${fish.filter(id=>S.dex[id]).length}/${fish.length}</div>
-      <div class="grid">${fish.map(cell).join('')}</div>
-      <div class="secTitle">むし ${bug.filter(id=>S.dex[id]).length}/${bug.length}</div>
-      <div class="grid">${bug.map(cell).join('')}</div>
+      return `<div class="cell"><div class="ic">${got?itemIconSvg(id,it.kind):itemIconSvg('unknown',it.kind)}</div>
+        <div class="nm">${got?esc(it.name):'？？？'}</div>
+        <div class="ct">${got?`×${S.dexCount[id]||1}${S.museum[id]?'・展示中':'・未寄贈'}`:'まだ'}</div>
+        <div class="ct">${got?esc(hint(id)):''}</div></div>`; };
+    body.innerHTML=`<div class="seg">${Object.entries(groups).map(([t,l])=>{
+        const list=Object.keys(ITEMS).filter(id=>ITEMS[id].kind===t);
+        return `<button data-dextab="${t}" class="${tab===t?'on':''}">${l} ${list.filter(id=>S.dex[id]).length}/${list.length}</button>`;
+      }).join('')}</div>
+      <p class="panelNote">今は${SEASON_LABEL[seasonOf()]}・${WEATHER_LABEL[weatherOf()]}。季節と時間と場所で出会える生き物が変わるよ。</p>
+      <div class="grid">${ids.map(cell).join('')}</div>
       <div class="secTitle">住民との仲良し度</div>`+
       villagers.map(v=>{ const f=S.friendship[v.id]||0;
         const hearts='♥'.repeat(Math.min(5,Math.floor(f/3)))+'♡'.repeat(5-Math.min(5,Math.floor(f/3)));
+        const quest=S.quests[v.id];
         return `<div class="row"><div class="ic"><span class="icBadge villagerBadge">${esc(v.name[0])}</span></div>
-          <div class="grow"><div class="nm">${esc(v.name)}</div><div class="sub">${esc(v.species)}・${{genki:'元気',nonbiri:'のんびり',akarui:'明るい',aniki:'兄貴肌',ottori:'おっとり',kimagure:'気まぐれ'}[v.personality]}</div></div>
+          <div class="grow"><div class="nm">${esc(v.name)}</div><div class="sub">${esc(v.species)}・誕生日 ${BIRTHDAYS[v.id]?BIRTHDAYS[v.id].replace('-','月')+'日':'？'}${quest?'・おつかい中':''}${S.movedOut[v.id]?'・引っ越し済み':''}</div></div>
           <div class="heart">${hearts}</div></div>`;
-      }).join('');
+      }).join('')+
+      `<button class="wideBtn soft" id="openBadges">バッジを見る（${Object.keys(S.achievements).length}/${ACHIEVEMENTS.length}）</button>`;
+    body.querySelectorAll('[data-dextab]').forEach(b=>b.addEventListener('click',()=>{
+      ui.dexTab=b.dataset.dextab; AudioSys.pop(); renderPanel();
+    }));
+    const ob=$('#openBadges');
+    if(ob) ob.addEventListener('click',()=>openPanel('badges'));
   }
   else if(kind==='shop'){
     title.innerHTML=iconSvg('leaf')+' うみかぜ商店';
     const entries=Object.entries(S.bag);
-    const sellTotal=entries.reduce((a,[id,n])=>a+ITEMS[id].price*n,0);
-    body.innerHTML=`<p class="panelNote">いらっしゃい！持ち物は買い取るよ。家具は家に置けるよ。所持金 ${S.money.toLocaleString()} コイン</p>
+    const sellTotal=entries.reduce((a,[id,n])=>a+sellPrice(id)*n,0);
+    const stock=dailyShopStock();
+    body.innerHTML=`<p class="panelNote">いらっしゃい！今日の高額買取は「${ITEMS[stock.hot].name}」（2倍）。品揃えは日替わりだよ。所持金 ${S.money.toLocaleString()} コイン</p>
       <div class="secTitle">うる</div>`+
       (entries.length? entries.map(([id,n])=>{ const it=ITEMS[id];
         return `<div class="row"><div class="ic">${itemIconSvg(id,it.kind)}</div><div class="grow"><div class="nm">${esc(it.name)} ×${n}</div>
-          <div class="sub">1つ ${it.price} コイン</div></div>
+          <div class="sub">1つ ${sellPrice(id)} コイン${id===stock.hot?'（高額買取！）':''}</div></div>
           <button data-sell="${id}">うる</button></div>`; }).join('')
         +`<button class="wideBtn soft" id="sellAll">ぜんぶ売る（${sellTotal.toLocaleString()} コイン）</button>`
         :'<p class="panelNote">売れるものがないみたい。</p>')
-      +`<div class="secTitle">かぐを買う</div>`+
-      Object.entries(FURNITURE).map(([id,f])=>{
+      +`<div class="secTitle">どうぐを買う</div>`+
+      TOOL_ORDER.map(id=>{ const t=TOOLS[id], owned=!!S.tools[id];
+        return `<div class="row"><div class="ic"><span class="icBadge" style="--tint:#5da85f">${iconSvg(t.icon)}</span></div>
+          <div class="grow"><div class="nm">${esc(t.name)}</div><div class="sub">${esc(t.desc)}・${t.price.toLocaleString()}コイン</div></div>
+          <button data-buytool="${id}" ${owned||S.money<t.price?'disabled':''}>${owned?'持ってる':'買う'}</button></div>`;
+      }).join('')
+      +`<div class="secTitle">たね・苗を買う</div>`+
+      ['seed','sapling'].map(id=>{ const it=ITEMS[id];
+        return `<div class="row"><div class="ic">${itemIconSvg(id,it.kind)}</div>
+          <div class="grow"><div class="nm">${esc(it.name)}</div><div class="sub">${it.price}コイン・持ってる ×${S.bag[id]||0}</div></div>
+          <button data-buyitem="${id}" ${S.money<it.price?'disabled':''}>買う</button></div>`;
+      }).join('')
+      +`<div class="secTitle">今日のかぐ（日替わり）</div>`+
+      stock.furniture.map(id=>{ const f=FURNITURE[id];
         const owned=S.furniture[id]||0;
+        const price=id===stock.sale?Math.floor(f.price*0.7):f.price;
         return `<div class="row"><div class="ic">${itemIconSvg(id,'furniture')}</div><div class="grow"><div class="nm">${esc(f.name)}</div>
-          <div class="sub">${f.price.toLocaleString()} コイン${owned?`・持ってる ×${owned}`:''}</div></div>
-          <button data-buy="${id}" ${S.money<f.price?'disabled':''}>買う</button></div>`; }).join('');
+          <div class="sub">${price.toLocaleString()} コイン${id===stock.sale?'（セール！）':''}${owned?`・持ってる ×${owned}`:''}</div></div>
+          <button data-buy="${id}" data-price="${price}" ${S.money<price?'disabled':''}>買う</button></div>`; }).join('')
+      +`<div class="secTitle">今日のふく・ぼうし</div>`+
+      stock.clothing.map(id=>{ const c=CLOTHING[id];
+        const owned=(S.clothing.owned||[]).includes(id);
+        return `<div class="row"><div class="ic"><span class="icBadge" style="--tint:#f2a7bb">${iconSvg(c.kind==='shirt'?'shirt':'hat')}</span></div>
+          <div class="grow"><div class="nm">${esc(c.name)}</div><div class="sub">${c.price.toLocaleString()} コイン</div></div>
+          <button data-buycloth="${id}" ${owned||S.money<c.price?'disabled':''}>${owned?'持ってる':'買う'}</button></div>`; }).join('')
+      +`<div class="secTitle">髪型・髪色（500コイン）</div>
+        <div class="seg">${[['short','ショート'],['bob','ボブ'],['long','ロング']].map(([s,l])=>
+          `<button data-hair="${s}" class="${(S.clothing.hairStyle||'')===s?'on':''}">${l}</button>`).join('')}</div>
+        <div class="seg">${HAIR_COLORS.map((c,i)=>
+          `<button data-haircolor="${i}" class="${S.hairColor===c?'on':''}">${HAIR_NAMES[i]}</button>`).join('')}</div>`;
     body.querySelectorAll('[data-sell]').forEach(b=>b.addEventListener('click',()=>{
-      const id=b.dataset.sell; addItem(id,-1); S.money+=ITEMS[id].price; updateMoney(); save();
+      const id=b.dataset.sell, price=sellPrice(id);
+      addItem(id,-1); S.money+=price; updateMoney(); save();
+      addStat('earned',price);
       AudioSys.coin(); renderPanel();
     }));
     const sa=$('#sellAll');
     if(sa) sa.addEventListener('click',()=>{
-      let total=0; Object.entries(S.bag).forEach(([id,n])=>total+=ITEMS[id].price*n);
+      let total=0; Object.entries(S.bag).forEach(([id,n])=>total+=sellPrice(id)*n);
       S.bag={}; S.money+=total; updateMoney(); save(); AudioSys.coin();
+      addStat('earned',total);
       toast(`ぜんぶ売って ${total.toLocaleString()} コイン！`); renderPanel();
     });
     body.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{
-      const id=b.dataset.buy, f=FURNITURE[id];
-      if(S.money<f.price) return;
-      S.money-=f.price; S.furniture[id]=(S.furniture[id]||0)+1;
+      const id=b.dataset.buy, f=FURNITURE[id], price=+b.dataset.price||f.price;
+      if(S.money<price) return;
+      S.money-=price; S.furniture[id]=(S.furniture[id]||0)+1;
       updateMoney(); save(); AudioSys.jingle();
       toast(`${f.name} を買った！家で置けるよ`); renderPanel();
+    }));
+    body.querySelectorAll('[data-buycloth]').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.buycloth, c=CLOTHING[id];
+      if(S.money<c.price||S.clothing.owned.includes(id)) return;
+      S.money-=c.price; S.clothing.owned.push(id);
+      if(c.kind==='shirt') S.clothing.shirt=id; else S.clothing.hat=c.hat;
+      updateMoney(); save(); applyPlayerLook(); AudioSys.jingle();
+      toast(`${c.name}を買って、その場で着替えた！`); renderPanel();
+    }));
+    body.querySelectorAll('[data-hair]').forEach(b=>b.addEventListener('click',()=>{
+      if(S.money<500){ toast('500コイン必要だよ'); return; }
+      S.money-=500; S.clothing.hairStyle=b.dataset.hair;
+      updateMoney(); save(); applyPlayerLook(); AudioSys.jingle();
+      toast('髪型を変えた！'); renderPanel();
+    }));
+    body.querySelectorAll('[data-haircolor]').forEach(b=>b.addEventListener('click',()=>{
+      if(S.money<500){ toast('500コイン必要だよ'); return; }
+      S.money-=500; S.hairColor=HAIR_COLORS[+b.dataset.haircolor];
+      updateMoney(); save(); applyPlayerLook(); AudioSys.jingle();
+      toast('髪色を変えた！'); renderPanel();
+    }));
+    body.querySelectorAll('[data-buytool]').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.buytool, t=TOOLS[id];
+      if(S.money<t.price||S.tools[id]) return;
+      S.money-=t.price; S.tools[id]=true;
+      updateMoney(); save(); AudioSys.jingle();
+      equipTool(id);
+      toast(`${t.name}を買った！左下ボタンで持ち替えられるよ`); renderPanel();
+    }));
+    body.querySelectorAll('[data-buyitem]').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.buyitem, it=ITEMS[id];
+      if(S.money<it.price) return;
+      S.money-=it.price; addItem(id);
+      updateMoney(); save(); AudioSys.coin();
+      toast(`${it.name}を買った！持ち物から植えられるよ`); renderPanel();
     }));
   }
   else if(kind==='settings'){
@@ -2464,14 +3814,33 @@ function renderPanel(){
         `<button data-quality="${q}" class="${(Quality.manual===null?'auto':String(Quality.manual))===q?'on':''}">${l}</button>`).join('')}</div>
       <p class="panelNote">自動は端末の速さに合わせて解像度と光の演出を調整するよ。</p>
       <div class="secTitle">音</div>
+      <div class="row"><div class="grow"><div class="nm">BGMの音量</div><div class="sub">夜は自動でさらに小さくなるよ</div></div>
+        <div class="nm" id="bgmVolVal">${S.bgmVol}</div></div>
+      <input type="range" class="volRange" id="bgmVol" min="0" max="100" value="${S.bgmVol}" aria-label="BGMの音量">
+      <div class="row"><div class="grow"><div class="nm">効果音の音量</div></div>
+        <div class="nm" id="seVolVal">${S.seVol}</div></div>
+      <input type="range" class="volRange" id="seVol" min="0" max="100" value="${S.seVol}" aria-label="効果音の音量">
       <div class="seg"><button id="sndOn" class="${!AudioSys.muted?'on':''}">音あり</button>
       <button id="sndOff" class="${AudioSys.muted?'on':''}">音なし</button></div>
+      <div class="secTitle">天気（今は${WEATHER_LABEL[weatherOf()]}）</div>
+      <div class="seg">${[['auto','日付で決まる'],['fixed','自分で決める']].map(([m,l])=>
+        `<button data-wmode="${m}" class="${S.weatherMode===m?'on':''}">${l}</button>`).join('')}</div>
+      <div class="seg">${Object.entries(WEATHER_LABEL).map(([w,l])=>
+        `<button data-weather="${w}" class="${S.weatherMode==='fixed'&&S.weatherOverride===w?'on':''}">${l}</button>`).join('')}</div>
+      <div class="secTitle">季節（今は${SEASON_LABEL[seasonOf()]}）</div>
+      <div class="seg">${[['auto','現実の季節'],['fixed','自分で決める']].map(([m,l])=>
+        `<button data-smode="${m}" class="${S.seasonMode===m?'on':''}">${l}</button>`).join('')}</div>
+      <div class="seg">${Object.entries(SEASON_LABEL).map(([s,l])=>
+        `<button data-season="${s}" class="${S.seasonMode==='fixed'&&S.seasonOverride===s?'on':''}">${l}</button>`).join('')}</div>
+      <p class="panelNote">雨の日は魚が早く食いつき、かたつむりやカエルが増えるよ。雪の日は虫が少なくなる。季節で桜・紅葉・雪景色に変わるよ。</p>
       <div class="secTitle">あそびかた</div>
       <p class="panelNote">・画面をドラッグすると、触った場所にスティックが出て歩けるよ<br>
       ・タップした場所へ歩くこともできる<br>
-      ・右下のボタンで、話す・釣る・虫とり・拾うなどの行動<br>
-      ・水辺で釣り、虫の近くで虫とり、果物の木は揺らしてみて<br>
-      ・地面のキラキラは化石。掘ってみよう</p>
+      ・右下のボタンで行動、左下のボタンで道具を持ち替える<br>
+      ・つりざおで釣り、あみで虫とり、スコップで化石・埋蔵物<br>
+      ・オノで木を切り、ジョウロで花を育て、パチンコで風船を落とす<br>
+      ・住民の家・お店・役場・博物館に入れるよ<br>
+      ・西の森、東の果樹園、北の丘と滝、桟橋まで村が広がったよ</p>
       <button class="wideBtn soft" id="saveNow">いまセーブする</button>
       <button class="wideBtn" id="resetSave">データを消して最初から</button>`;
     body.querySelectorAll('[data-tmode]').forEach(b=>b.addEventListener('click',()=>{
@@ -2488,10 +3857,173 @@ function renderPanel(){
     }));
     $('#sndOn').addEventListener('click',()=>{ AudioSys.muted=false; renderPanel(); });
     $('#sndOff').addEventListener('click',()=>{ AudioSys.muted=true; renderPanel(); });
+    $('#bgmVol').addEventListener('input',e=>{
+      S.bgmVol=+e.target.value; $('#bgmVolVal').textContent=S.bgmVol;
+      AudioSys.init(); AudioSys.applyVolumes(); save();
+    });
+    $('#seVol').addEventListener('input',e=>{
+      S.seVol=+e.target.value; $('#seVolVal').textContent=S.seVol;
+      AudioSys.init(); AudioSys.applyVolumes(); save();
+    });
+    body.querySelectorAll('[data-wmode]').forEach(b=>b.addEventListener('click',()=>{
+      S.weatherMode=b.dataset.wmode; save(); applySeasonWeather(); spawnBugs(); renderPanel(); AudioSys.pop();
+    }));
+    body.querySelectorAll('[data-weather]').forEach(b=>b.addEventListener('click',()=>{
+      S.weatherMode='fixed'; S.weatherOverride=b.dataset.weather;
+      save(); applySeasonWeather(); spawnBugs(); renderPanel(); AudioSys.pop();
+    }));
+    body.querySelectorAll('[data-smode]').forEach(b=>b.addEventListener('click',()=>{
+      S.seasonMode=b.dataset.smode; save(); applySeasonWeather(); spawnBugs(); renderPanel(); AudioSys.pop();
+    }));
+    body.querySelectorAll('[data-season]').forEach(b=>b.addEventListener('click',()=>{
+      S.seasonMode='fixed'; S.seasonOverride=b.dataset.season;
+      save(); applySeasonWeather(); spawnBugs(); renderPanel(); AudioSys.pop();
+    }));
     $('#saveNow').addEventListener('click',()=>{ save(); toast('セーブしたよ！'); AudioSys.pop(); });
     $('#resetSave').addEventListener('click',()=>{
       if(confirm('村のデータを消して最初から始める？')){ localStorage.removeItem(SAVE_KEY); location.reload(); }
     });
+  }
+  else if(kind==='map'){
+    title.innerHTML=iconSvg('map')+' 村の地図';
+    body.innerHTML=mapSvg()+`<p class="panelNote">${esc(villageName())}は${SEASON_LABEL[seasonOf()]}・${WEATHER_LABEL[weatherOf()]}。西の森、東の果樹園と博物館、北の丘と滝、桟橋から南の島へ行けるよ。</p>
+      <div class="secTitle">今日のお知らせ</div><p class="panelNote">${esc(todayNotice())}</p>`;
+  }
+  else if(kind==='mail'){
+    title.innerHTML=iconSvg('mail')+' てがみ';
+    const tab=ui.mailTab||'inbox';
+    const tabs=`<div class="seg">${[['inbox',`うけとる（${S.letters.filter(l=>!l.read).length}）`],['write','かく']].map(([t,l])=>
+      `<button data-mailtab="${t}" class="${tab===t?'on':''}">${l}</button>`).join('')}</div>`;
+    if(tab==='write'){
+      const to=ui.mailTo||villagers[0].id;
+      body.innerHTML=tabs+`<div class="secTitle">あて先</div>
+        <div class="seg">${villagers.map(v=>`<button data-mailto="${v.id}" class="${to===v.id?'on':''}">${esc(v.name)}</button>`).join('')}</div>
+        <div class="secTitle">文面</div>
+        ${LETTER_PRESETS.map((p,i)=>`<button class="wideBtn soft" data-sendletter="${i}">${esc(p.label)}</button>`).join('')}
+        <p class="panelNote">手紙は郵便ポストから届くよ。返事は明日、ポストに届くはず。</p>`;
+      body.querySelectorAll('[data-mailto]').forEach(b=>b.addEventListener('click',()=>{
+        ui.mailTo=b.dataset.mailto; renderPanel();
+      }));
+      body.querySelectorAll('[data-sendletter]').forEach(b=>b.addEventListener('click',()=>{
+        sendLetter(ui.mailTo||villagers[0].id,+b.dataset.sendletter);
+        ui.mailTab='inbox'; renderPanel();
+      }));
+    }else{
+      body.innerHTML=tabs+(S.letters.length?[...S.letters].reverse().map((l,i)=>{
+        const idx=S.letters.length-1-i;
+        return `<div class="row"><div class="ic"><span class="icBadge" style="--tint:#7ec8e3">${iconSvg('mail')}</span></div>
+          <div class="grow"><div class="nm">${esc(l.from)}から ${l.read?'':'（未読）'}</div>
+          <div class="sub">${esc(l.day)}${l.gift?'・プレゼント付き':''}</div></div>
+          <button data-readletter="${idx}">${ui.openLetter===idx?'閉じる':'読む'}</button>
+          ${ui.openLetter===idx?`<div class="letterBody">${esc(l.body)}</div>`:''}</div>`;
+      }).join(''):'<p class="panelNote">まだ手紙はないよ。住民に手紙を書いてみよう。</p>');
+      body.querySelectorAll('[data-readletter]').forEach(b=>b.addEventListener('click',()=>{
+        const idx=+b.dataset.readletter, l=S.letters[idx];
+        if(ui.openLetter===idx){ ui.openLetter=-1; renderPanel(); return; }
+        ui.openLetter=idx;
+        if(l&&!l.read){
+          l.read=true;
+          if(l.gift){ addItem(l.gift); setTimeout(()=>getCard(l.gift,l.from+'からのプレゼント'),300); }
+          if(l.money){ S.money+=l.money; updateMoney(); }
+          save(); updateMailBadge();
+        }
+        AudioSys.pop(); renderPanel();
+      }));
+    }
+    body.querySelectorAll('[data-mailtab]').forEach(b=>b.addEventListener('click',()=>{
+      ui.mailTab=b.dataset.mailtab; AudioSys.pop(); renderPanel();
+    }));
+  }
+  else if(kind==='board'){
+    title.innerHTML=iconSvg('pin')+' けいじばん';
+    body.innerHTML=`<div class="secTitle">村だより</div><p class="panelNote">${esc(todayNotice())}</p>
+      <div class="secTitle">みんなの投稿</div>`+
+      (S.boardPosts.length?[...S.boardPosts].reverse().map(p=>
+        `<div class="row"><div class="grow"><div class="nm">${esc(p.text)}</div>
+        <div class="sub">${esc(p.who)}・${esc(p.day)}</div></div></div>`).join('')
+        :'<p class="panelNote">まだ投稿がないよ。</p>')+
+      `<div class="secTitle">投稿する</div>
+       <div class="nameRow2"><input id="boardInput" type="text" maxlength="40" placeholder="40もじまで">
+       <button id="boardPost">投稿</button></div>
+       <div class="seg">${['いい天気！','釣り大会したい','花がきれい','島に行きたい'].map(t=>
+         `<button data-boardpreset="${t}">${t}</button>`).join('')}</div>`;
+    const post=text=>{
+      if(!text.trim()) return;
+      S.boardPosts.push({who:playerName(),text:text.trim().slice(0,40),day:todayStr()});
+      if(S.boardPosts.length>30) S.boardPosts.shift();
+      save(); AudioSys.jingle(); toast('掲示板に投稿した！'); renderPanel();
+    };
+    $('#boardPost').addEventListener('click',()=>post($('#boardInput').value));
+    body.querySelectorAll('[data-boardpreset]').forEach(b=>b.addEventListener('click',()=>post(b.dataset.boardpreset)));
+  }
+  else if(kind==='townhall'){
+    title.innerHTML=iconSvg('home')+' 役場の窓口';
+    const level=S.houseLevel||0;
+    body.innerHTML=`<p class="panelNote">所持金 ${S.money.toLocaleString()} コイン／貯金 ${S.savings.toLocaleString()} コイン／ローン残り ${S.loan.toLocaleString()} コイン／家は増築${level}段階</p>
+      <div class="secTitle">貯金・ローン</div>
+      <div class="seg">
+        <button data-bank="dep1000">千 預ける</button><button data-bank="dep10000">1万 預ける</button>
+        <button data-bank="wd1000">千 引出す</button><button data-bank="wdall">全部 引出す</button>
+      </div>
+      ${S.loan>0?`<div class="seg"><button data-bank="loan1000">ローン1000返す</button>
+        <button data-bank="loanall">ローンを全部返す</button></div>`
+        :level<3?`<button class="wideBtn soft" id="expandBtn">増築する（${(HOME_COSTS[level+1]||0).toLocaleString()}コイン）</button>`
+        :'<p class="panelNote">お家は最大まで増築済みだよ。</p>'}
+      <div class="secTitle">条例（1つだけ）</div>
+      ${Object.entries(ORDINANCES).map(([id,o])=>`
+        <div class="row"><div class="grow"><div class="nm">${esc(o.name)}</div><div class="sub">${esc(o.desc)}</div></div>
+        <button data-ordinance="${id}" ${S.ordinance===id?'disabled':''}>${S.ordinance===id?'施行中':'決める'}</button></div>`).join('')}
+      <div class="secTitle">公共事業（寄付で建つ）</div>
+      ${Object.entries(PUBLIC_WORKS).map(([id,w])=>{
+        const built=S.publicWorks.built[id], donated=S.publicWorks.donated[id]||0;
+        return `<div class="row"><div class="grow"><div class="nm">${esc(w.name)}</div>
+          <div class="sub">${built?'完成！':`寄付 ${donated.toLocaleString()} / ${w.cost.toLocaleString()} コイン`}</div></div>
+          ${built?'':`<button data-donatework="${id}">1000寄付</button>`}</div>`; }).join('')}
+      <p class="panelNote">住民も毎日少しずつ寄付してくれるよ。完成したら村に現れる。</p>`;
+    body.querySelectorAll('[data-bank]').forEach(b=>b.addEventListener('click',()=>{
+      bankAction(b.dataset.bank); renderPanel();
+    }));
+    const eb=$('#expandBtn');
+    if(eb) eb.addEventListener('click',()=>{ closePanel(); townhallCounter(); });
+    body.querySelectorAll('[data-ordinance]').forEach(b=>b.addEventListener('click',()=>{
+      S.ordinance=b.dataset.ordinance; save(); AudioSys.jingle();
+      toast(`条例「${ORDINANCES[S.ordinance].name}」を決めた！`); renderPanel();
+    }));
+    body.querySelectorAll('[data-donatework]').forEach(b=>b.addEventListener('click',()=>{
+      donateWork(b.dataset.donatework,1000); renderPanel();
+    }));
+  }
+  else if(kind==='badges'){
+    title.innerHTML=iconSvg('medal')+' バッジ';
+    body.innerHTML=ACHIEVEMENTS.map(([id,name])=>{
+      const got=S.achievements[id];
+      return `<div class="row"><div class="ic"><span class="icBadge" style="--tint:${got?'#ffb84d':'#b8b0a2'}">${iconSvg('medal')}</span></div>
+        <div class="grow"><div class="nm">${esc(name)}</div><div class="sub">${got?got+' に達成':'まだ'}</div></div></div>`;
+    }).join('');
+  }
+  else if(kind==='island'){
+    title.innerHTML=iconSvg('boat')+' なんごく島';
+    body.innerHTML=`<p class="panelNote">なんごくコイン ${S.islandCoins} まい。島では3分間の大会ができるよ。コインは限定家具と交換できる。</p>
+      <div class="secTitle">大会（3分）</div>
+      ${[['fish','釣り大会'],['bug','虫とり大会'],['dig','宝探し（掘る）']].map(([k,l])=>
+        `<button class="wideBtn soft" data-contest="${k}">${l}をはじめる</button>`).join('')}
+      <p class="panelNote">自己ベスト ${S.contestBest} こ。大会中にとった数でコインがもらえるよ。</p>
+      <div class="secTitle">コイン交換</div>
+      ${[['aquarium',3],['piano',8],['fireplace',6],['sofa',5]].map(([id,cost])=>
+        `<div class="row"><div class="ic">${itemIconSvg(id,'furniture')}</div>
+        <div class="grow"><div class="nm">${esc(FURNITURE[id].name)}</div><div class="sub">${cost} まい</div></div>
+        <button data-islandbuy="${id}" data-cost="${cost}" ${S.islandCoins<cost?'disabled':''}>交換</button></div>`).join('')}
+      <button class="wideBtn" id="islandReturn">船で村へ帰る</button>`;
+    body.querySelectorAll('[data-contest]').forEach(b=>b.addEventListener('click',()=>{
+      closePanel(); startContest(b.dataset.contest);
+    }));
+    body.querySelectorAll('[data-islandbuy]').forEach(b=>b.addEventListener('click',()=>{
+      const cost=+b.dataset.cost;
+      if(S.islandCoins<cost) return;
+      S.islandCoins-=cost; S.furniture[b.dataset.islandbuy]=(S.furniture[b.dataset.islandbuy]||0)+1;
+      save(); AudioSys.jingle(); toast(`${FURNITURE[b.dataset.islandbuy].name}と交換した！`); renderPanel();
+    }));
+    $('#islandReturn').addEventListener('click',()=>{ closePanel(); travelIsland(false); });
   }
   else if(kind==='decorate'){
     title.innerHTML=iconSvg('sofa')+' もようがえ';
@@ -2522,11 +4054,513 @@ function renderPanel(){
     });
   }
 }
+$('#btnTool').addEventListener('click',()=>{ AudioSys.init(); AudioSys.pop(); openPanel('tools'); });
 $('#btnBag').addEventListener('click',()=>{ AudioSys.init(); AudioSys.pop(); openPanel('bag'); });
 $('#btnDex').addEventListener('click',()=>{ AudioSys.pop(); openPanel('dex'); });
+$('#btnMap').addEventListener('click',()=>{ AudioSys.pop(); openPanel('map'); });
+$('#btnMail').addEventListener('click',()=>{ AudioSys.pop(); openPanel('mail'); });
 $('#btnSettings').addEventListener('click',()=>{ AudioSys.pop(); openPanel('settings'); });
 
+/* ---------- フェーズ2の3Dオブジェクト ---------- */
+/* 郵便ポスト（自宅前）と船（桟橋） */
+{
+  const post=new THREE.Group(); post.position.set(-3.4,0,11.6);
+  post.add(cyl(woodMat(0x8a5a38),0.09,1.05,0,0.53,0));
+  post.add(box(clay(0xe56b6f),0.72,0.62,0.52,0,1.32,0));
+  const roofP=mesh(new THREE.ConeGeometry(0.58,0.42,4),clay(0xc44a4e),0,1.84,0);
+  roofP.rotation.y=Math.PI/4; post.add(roofP);
+  post.add(box(clay(0xffffff),0.44,0.09,0.05,0,1.42,0.28));
+  post.add(ball(clay(0xffd166),0.09,0.09,0.09,0.3,1.18,0.28));
+  mergeStaticParts(post);
+  worldGroup.add(post); addCollider(-3.4,11.6,0.45);
+  doors.push({x:-3.4,z:12.6,kind:'mailbox',label:'ゆうびんポスト'});
+  const boat=new THREE.Group(); boat.position.set(33.6,0.1,21.5); boat.rotation.y=-0.5;
+  const hull=ball(woodMat(0xe56b6f,[2,1]),1.15,0.72,2.5,0,0.55,0); boat.add(hull);
+  boat.add(ball(woodMat(0xc08a4e),0.92,0.55,2.2,0,0.78,0));
+  boat.add(cyl(woodMat(0x8a5a38),0.07,3.0,0,2.2,-0.2));
+  const sailShape=new THREE.Shape();
+  sailShape.moveTo(0,0); sailShape.lineTo(0,2.3); sailShape.lineTo(1.5,0.3); sailShape.closePath();
+  const sail=mesh(new THREE.ShapeGeometry(sailShape),
+    bendify(new THREE.MeshStandardMaterial({map:fabricTexture('stripe',0xffffff,0x4fb3a9),
+      side:THREE.DoubleSide,roughness:0.9}),{rim:0.2}),0.08,1.15,-0.2);
+  boat.add(sail);
+  boat.add(ball(clay(0xffd166),0.22,0.22,0.22,0,3.85,-0.2));
+  mergeStaticParts(boat);
+  scene.add(boat);
+  window.__boat=boat;
+  doors.push({x:31,z:22.6,kind:'boat',label:'なんごく島への船'});
+}
+/* 公共事業の建物 */
+const publicWorkGroup=new THREE.Group(); worldGroup.add(publicWorkGroup);
+function buildPublicWork(id){
+  const w=PUBLIC_WORKS[id]; if(!w) return;
+  if(publicWorkGroup.children.some(c=>c.userData.workId===id)) return;
+  const [x,z]=w.spot;
+  const g=new THREE.Group(); g.position.set(x,groundY(x,z),z); g.userData.workId=id;
+  if(id==='bench2'||id==='clock'){
+    g.add(box(woodMat(0xc08a4e),2.2,0.16,0.62,0,0.58,0));
+    g.add(box(woodMat(0xc08a4e),2.2,0.55,0.14,0,1.0,-0.32));
+    [-0.9,0.9].forEach(lx=>g.add(box(clay(0x4a5a52),0.16,0.58,0.62,lx,0.29,0)));
+    if(id==='clock'){
+      g.add(cyl(clay(0xffffff),0.85,0.18,0,0.1,1.5));
+      for(let i=0;i<12;i++){ const a=i/12*TAU;
+        g.add(ball(clay([0xff8fab,0xffd166,0xffffff][i%3]),0.13,0.11,0.13,
+          Math.cos(a)*0.62,0.24,1.5+Math.sin(a)*0.62)); }
+    }
+  }else if(id==='lamp2'){
+    g.add(cyl(clay(0x8a5a9e),0.09,3.0,0,1.5,0));
+    const bulb=ball(clay(0xffc2d4),0.42,0.5,0.42,0,3.25,0); bulb.castShadow=false; g.add(bulb);
+    g.add(mesh(new THREE.ConeGeometry(0.62,0.5,12),roofMat(0xe56b6f),0,3.85,0));
+  }else if(id==='flowerbed'){
+    g.add(cyl(stoneMat(0xb8b0a2,[4,1]),1.7,0.5,0,0.25,0));
+    g.add(cyl(clay(0x6e5638),1.5,0.24,0,0.55,0));
+    for(let i=0;i<14;i++){ const a=rand(TAU), r=rand(0.3,1.25);
+      g.add(ball(leafMat(0x4fae52),0.24,0.2,0.24,Math.cos(a)*r,0.78,Math.sin(a)*r));
+      g.add(ball(clay(pick([0xff8fab,0xffd166,0xffffff,0xc39bd3])),0.14,0.13,0.14,
+        Math.cos(a)*r,1.0,Math.sin(a)*r)); }
+  }else if(id==='arch'){
+    [-2.2,2.2].forEach(px=>{
+      g.add(cyl(woodMat(0x8a5a38),0.24,4.4,px,2.2,0));
+      g.add(ball(leafMat(0x5da85f),0.55,0.5,0.55,px,4.55,0));
+    });
+    const beam=box(woodMat(0xa9743f),5.6,0.42,0.42,0,4.25,0); g.add(beam);
+    const sign=box(texMat('signarch',signTexture(villageName(),''),{rough:0.85}),3.2,0.95,0.16,0,3.55,0.1);
+    g.add(sign);
+    for(let i=0;i<9;i++) g.add(ball(clay([0xff8fab,0xffd166,0x7ec8e3][i%3]),0.16,0.16,0.16,-2+i*0.5,4.62,0));
+  }else if(id==='windmill'){
+    g.add(cyl(stoneMat(0xe8dcc8,[3,2]),1.35,4.6,0,2.3,0,0.68));
+    g.add(mesh(new THREE.ConeGeometry(1.55,1.5,14),roofMat(0xe56b6f),0,5.3,0));
+    const blades=new THREE.Group(); blades.position.set(0,4.3,1.25); blades.userData.spin=true;
+    for(let i=0;i<4;i++){
+      const blade=box(fabricMat('stripe',0xffffff,0xe56b6f),0.55,2.3,0.08,0,1.25,0);
+      const holder=new THREE.Group(); holder.rotation.z=i*Math.PI/2; holder.add(blade); blades.add(holder);
+    }
+    g.add(blades); g.userData.blades=blades;
+    g.add(box(woodMat(0x8a5a38),0.9,1.6,0.16,0,0.8,1.05));
+  }else if(id==='statue'){
+    g.add(cyl(stoneMat(0xc9c2b4,[4,1]),1.05,0.7,0,0.35,0));
+    g.add(ball(clay(0xd8cfb8),0.62,0.72,0.55,0,1.45,0));
+    g.add(ball(clay(0xd8cfb8),0.55,0.52,0.5,0,2.45,0));
+    [-0.3,0.3].forEach(ex=>{
+      const ear=mesh(new THREE.ConeGeometry(0.2,0.55,10),clay(0xd8cfb8),ex,3.1,0); g.add(ear);
+    });
+    g.add(ball(clay(0xffd166),0.14,0.14,0.14,0,2.3,0.5));
+  }else if(id==='fountain2'){
+    g.add(cyl(stoneMat(0xcfd8dc,[5,1]),1.7,0.65,0,0.33,0,0.92));
+    const water=new THREE.Mesh(new THREE.CircleGeometry(1.45,30),waterMat(3));
+    water.rotation.x=-Math.PI/2; water.position.y=0.62; g.add(water);
+    g.add(cyl(stoneMat(0xcfd8dc),0.24,1.3,0,1.1,0,0.65));
+    const drop=ball(clay(0xbfe9f7),0.2,0.32,0.2,0,1.95,0); drop.castShadow=false; g.add(drop);
+  }
+  mergeStaticParts(g);
+  publicWorkGroup.add(g);
+  addCollider(x,z,id==='arch'?0.4:1.15);
+}
+Object.keys(S.publicWorks.built||{}).forEach(buildPublicWork);
+/* 季節・イベント装飾（広場のバナーと提灯） */
+const decoGroup=new THREE.Group(); worldGroup.add(decoGroup);
+{
+  const cols=[0xff8fab,0xffd166,0x7ec8e3,0x5da85f,0xc39bd3];
+  for(let i=0;i<12;i++){
+    const a=i/12*TAU, x=Math.cos(a)*6.4, z=2+Math.sin(a)*6.4;
+    const pole=cyl(woodMat(0x8a5a38),0.07,3.1,x,1.55,z); decoGroup.add(pole);
+    const flag=box(fabricMat('stripe',cols[i%5],0xffffff),0.85,0.55,0.06,x,2.85,z);
+    flag.rotation.y=-a; decoGroup.add(flag);
+    const lantern=ball(bendify(new THREE.MeshStandardMaterial({color:cols[(i+2)%5],
+      emissive:cols[(i+2)%5],emissiveIntensity:0.55,roughness:0.7}),{rim:0.3}),
+      0.3,0.38,0.3,x,2.25,z);
+    lantern.castShadow=false; decoGroup.add(lantern);
+  }
+  mergeStaticParts(decoGroup);
+}
+/* 天気・季節パーティクル（雨・雪・桜・紅葉） */
+const weatherFx=(()=>{
+  const N=1100;
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3), seed=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    pos[i*3]=rand(-26,26); pos[i*3+1]=rand(0,22); pos[i*3+2]=rand(-26,26);
+    seed[i]=rand(100);
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:0xffffff,size:0.16,transparent:true,opacity:0.85,
+    depthWrite:false,sizeAttenuation:true});
+  const points=new THREE.Points(geo,mat);
+  points.frustumCulled=false;
+  scene.add(points);
+  return {points,pos,seed,N,mat,mode:'none'};
+})();
+function updateWeatherFx(dt,t){
+  const wth=weatherOf(), season=seasonOf();
+  let mode='none';
+  if(!ui.inside){
+    if(wth==='rain') mode='rain';
+    else if(ISLAND_ON) mode='none'; // 南の島は常夏
+    else if(wth==='snow'||season==='winter'&&wth==='cloudy') mode='snow';
+    else if(season==='spring') mode='petal';
+    else if(season==='autumn') mode='leaf';
+  }
+  weatherFx.mode=mode;
+  weatherFx.points.visible=mode!=='none';
+  if(mode==='none') return;
+  const conf={rain:{color:0x5f9fd6,size:0.17,fall:17,sway:0.4,op:0.92},
+    snow:{color:0xffffff,size:0.2,fall:2.1,sway:1.1,op:0.95},
+    petal:{color:0xffc2d4,size:0.17,fall:1.15,sway:1.7,op:0.9},
+    leaf:{color:0xf28c4a,size:0.19,fall:1.5,sway:1.9,op:0.92}}[mode];
+  weatherFx.mat.color.set(conf.color);
+  weatherFx.mat.size=conf.size;
+  weatherFx.mat.opacity=conf.op;
+  const cx=player.pos.x, cz=player.pos.z;
+  for(let i=0;i<weatherFx.N;i++){
+    let y=weatherFx.pos[i*3+1]-conf.fall*dt*(0.75+((weatherFx.seed[i]*7)%1)*0.5);
+    let x=weatherFx.pos[i*3]+Math.sin(t*1.6+weatherFx.seed[i])*conf.sway*dt;
+    let z=weatherFx.pos[i*3+2]+Math.cos(t*1.3+weatherFx.seed[i]*2)*conf.sway*0.6*dt;
+    if(y<0){ y=rand(16,23); x=cx+rand(-26,26); z=cz+rand(-26,26); }
+    if(x<cx-28)x+=56; if(x>cx+28)x-=56;
+    if(z<cz-28)z+=56; if(z>cz+28)z-=56;
+    weatherFx.pos[i*3]=x; weatherFx.pos[i*3+1]=y; weatherFx.pos[i*3+2]=z;
+  }
+  weatherFx.points.geometry.attributes.position.needsUpdate=true;
+}
+/* 花火（なつまつりの夜） */
+const fireworks=(()=>{
+  const N=360;
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3).fill(-999), vel=new Float32Array(N*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:0xffd166,size:0.34,transparent:true,opacity:0.95,
+    depthWrite:false});
+  const points=new THREE.Points(geo,mat); points.frustumCulled=false;
+  scene.add(points);
+  let life=0;
+  return {
+    burst(x,y,z,color){
+      mat.color.set(color); life=1.6;
+      for(let i=0;i<N;i++){
+        pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z;
+        const a=rand(TAU), b=Math.acos(rand(-1,1)), sp=rand(3.5,8.5);
+        vel[i*3]=Math.sin(b)*Math.cos(a)*sp;
+        vel[i*3+1]=Math.cos(b)*sp;
+        vel[i*3+2]=Math.sin(b)*Math.sin(a)*sp;
+      }
+      geo.attributes.position.needsUpdate=true;
+    },
+    update(dt){
+      if(life<=0) return;
+      life-=dt;
+      mat.opacity=Math.max(0,life/1.6)*0.95;
+      for(let i=0;i<N;i++){
+        vel[i*3+1]-=3.4*dt;
+        pos[i*3]+=vel[i*3]*dt; pos[i*3+1]+=vel[i*3+1]*dt; pos[i*3+2]+=vel[i*3+2]*dt;
+      }
+      geo.attributes.position.needsUpdate=true;
+    },
+  };
+})();
+/* 季節・天気の見た目を反映（konbini-town-3d の積雪/濡れ地面・AllWeatherJS の風統一を参考に自前実装） */
+function applySeasonWeather(){
+  const season=seasonOf(), wth=weatherOf();
+  const leafTint={spring:[1.5,0.85,1.12],summer:[1,1,1],autumn:[1.75,0.72,0.32],
+    winter:[1.45,1.85,2.05]}[season];
+  Object.entries(texMatCache).forEach(([key,mat])=>{
+    if(key.startsWith('leaf')) mat.color.setRGB(...leafTint);
+  });
+  const groundMat=window.__groundMat;
+  if(groundMat){
+    const gt=season==='winter'?[1.68,1.82,1.95]:season==='autumn'?[1.22,1.02,0.78]:
+      wth==='rain'?[0.8,0.87,0.84]:[1,1,1];
+    groundMat.color.setRGB(...gt);
+    groundMat.roughness=wth==='rain'?0.55:0.98;
+  }
+  decoGroup.visible=!!eventOf();
+  if(wth==='rain'&&S.flowers) S.flowers.forEach(f=>f.watered=todayStr());
+  updateMailBadge();
+}
+/* 南の島（桟橋の船から行けるミニゲーム島） */
+const ISLAND={x:0,z:212,r:15};
+const islandGroup=new THREE.Group(); islandGroup.position.set(ISLAND.x,0,ISLAND.z);
+scene.add(islandGroup);
+const islandDigSpots=[];
+{
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(70,40),waterMat(0));
+  sea.rotation.x=-Math.PI/2; sea.position.y=-0.25; islandGroup.add(sea);
+  const sand=cyl(clay(0xf2ddae),ISLAND.r,0.7,0,-0.1,0,0.94); sand.receiveShadow=true; islandGroup.add(sand);
+  const grassTop=cyl(clay(0x6cc463),10.5,0.5,0,0.28,-1,0.96); grassTop.receiveShadow=true; islandGroup.add(grassTop);
+  // ヤシの木（南国果物付き）
+  const palm=(x,z,fruit)=>{
+    const g=new THREE.Group(); g.position.set(x,0.35,z); g.rotation.z=rand(-0.16,0.16);
+    for(let i=0;i<4;i++) g.add(cyl(barkMat(),0.24-i*0.03,1.15,i*0.16,0.55+i*1.05,0,0.85));
+    for(let i=0;i<7;i++){
+      const a=i/7*TAU;
+      const leaf=ball(leafMat(0x3fae6a),1.65,0.16,0.42,0.65+Math.cos(a)*1.35,4.85,Math.sin(a)*1.35);
+      leaf.rotation.y=-a; leaf.rotation.z=Math.cos(a)*0.42; g.add(leaf);
+    }
+    if(fruit) for(let i=0;i<3;i++){
+      const a=rand(TAU);
+      const fg=new THREE.Group(); fg.userData.noMerge=true;
+      fg.position.set(0.65+Math.cos(a)*0.85,4.15,Math.sin(a)*0.85);
+      const fc={fruit_banana:0xffd94d,fruit_mango:0xf6a83c,fruit_coconut:0x8a6a4a,fruit_pine:0xe8c84a}[fruit];
+      fg.add(ball(clay(fc),0.3,0.38,0.3,0,0,0));
+      fg.add(ball(leafMat(0x4fae52),0.2,0.08,0.12,0.14,0.42,0));
+      g.add(fg);
+      fruitTrees.push({x:ISLAND.x+x+fg.position.x,z:ISLAND.z+z+fg.position.z,
+        item:fruit,group:g,fruits:[fg],hasFruit:true,shakeT:0,island:true});
+    }
+    islandGroup.add(g);
+  };
+  palm(-7,-5,'fruit_banana'); palm(6.5,-6,'fruit_mango'); palm(-4,5,'fruit_coconut');
+  palm(8,4,'fruit_pine'); palm(0,-9,null); palm(-10,1,null);
+  // 小屋と看板と桟橋
+  const hut=new THREE.Group(); hut.position.set(-3,0.4,-2);
+  hut.add(box(wallMat(0xfdf3da),3.6,2.5,3.0,0,1.25,0));
+  const roofH=mesh(new THREE.ConeGeometry(3.1,1.7,4),fabricMat('stripe',0xf2a65a,0xfff3d6),0,3.3,0);
+  roofH.rotation.y=Math.PI/4; hut.add(roofH);
+  hut.add(box(woodMat(0x8a5a38),1.0,1.8,0.14,0,0.95,1.53));
+  islandGroup.add(hut);
+  const sign=box(texMat('signisland',signTexture('なんごく島','大会と宝探し'),{rough:0.85}),
+    2.6,0.95,0.14,2.8,1.5,7.5);
+  islandGroup.add(sign);
+  islandGroup.add(cyl(woodMat(0x8a5a38),0.09,1.6,2.8,0.8,7.5));
+  for(let i=0;i<6;i++) islandGroup.add(box(i%2?woodMat(0xa9743f):woodMat(0xc08a4e),
+    2.6,0.18,0.9,0,0.35,12.5+i*0.95));
+  // 宝探しの掘りスポット
+  [[-8,7],[9,-2],[4,9],[-2,-10],[11,7],[-11,-4]].forEach(([x,z],i)=>{
+    const g=new THREE.Group(); g.position.set(x,0.42,z); g.userData.noMerge=true;
+    const crack=mesh(new THREE.CircleGeometry(0.52,16),
+      new THREE.MeshStandardMaterial({color:0xd8b878,roughness:1}),0,0.03,0,false);
+    crack.rotation.x=-Math.PI/2; g.add(crack);
+    const sparkle=ball(new THREE.MeshBasicMaterial({color:0xfff2a8}),0.1,0.1,0.1,0,0.5,0);
+    sparkle.castShadow=false; g.add(sparkle);
+    islandGroup.add(g);
+    const p={x:ISLAND.x+x,z:ISLAND.z+z,item:'moneybag',group:g,taken:false,
+      dig:true,islandDig:true,sparkle};
+    pickups.push(p); islandDigSpots.push(p);
+  });
+  // 貝がら・南国の花
+  for(let i=0;i<10;i++){
+    const a=rand(TAU);
+    islandGroup.add(ball(clay(pick([0xff8fab,0xffd166,0xffffff])),0.2,0.16,0.2,
+      Math.cos(a)*rand(6,10),0.65,-1+Math.sin(a)*rand(5,8)));
+  }
+}
+mergeStaticParts(islandGroup);
+islandGroup.visible=false;
+async function travelIsland(toIsland){
+  AudioSys.door();
+  await fadeTo(true);
+  ISLAND_ON=toIsland; ui.onIsland=toIsland;
+  worldGroup.visible=!toIsland; // 村全体を描画から外して島を軽くする
+  islandGroup.visible=toIsland;
+  if(toIsland){
+    player.pos.set(ISLAND.x,0.4,ISLAND.z+11); player.angle=Math.PI;
+    villagers.forEach(v=>v.group.visible=false);
+    pets.forEach(p=>p.group.visible=false);
+    addStat('island');
+    toast('なんごく島に着いた！看板で大会、船で帰れるよ',3600);
+  }else{
+    player.pos.set(31,0.5,21.5); player.angle=Math.PI;
+    villagers.forEach(v=>{ if(!S.movedOut[v.id]) v.group.visible=true; });
+    pets.forEach(p=>p.group.visible=true);
+    toast('村に帰ってきた');
+  }
+  player.target=null;
+  camPos.set(player.pos.x,12.3,player.pos.z+13.4);
+  spawnBugs();
+  save();
+  await fadeTo(false);
+}
+const contest={active:false,kind:null,endsAt:0,count:0};
+function startContest(kind){
+  contest.active=true; contest.kind=kind; contest.count=0;
+  contest.endsAt=performance.now()+180000;
+  AudioSys.jingle();
+  toast(`${{fish:'釣り大会',bug:'虫とり大会',dig:'宝探し'}[kind]}スタート！3分間だよ`,3600);
+  updateContestChip();
+}
+function contestCount(kind){
+  if(contest.active&&contest.kind===kind){
+    contest.count++;
+    toast(`大会 ${contest.count} こ！`,1400);
+    updateContestChip();
+  }
+}
+function updateContestChip(){
+  const el=$('#placeChip');
+  if(contest.active){
+    const left=Math.max(0,Math.ceil((contest.endsAt-performance.now())/1000));
+    el.textContent=`大会 ${contest.count}こ・残り${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+    el.classList.remove('hidden');
+  }else if(!ui.inside) el.classList.add('hidden');
+}
+function finishContest(){
+  contest.active=false;
+  const coins=Math.max(1,Math.floor(contest.count/2));
+  S.islandCoins+=coins;
+  if(contest.count>S.contestBest) S.contestBest=contest.count;
+  save(); AudioSys.jingle(); updateContestChip();
+  showDialogue('なんごく島',[`大会おわり！${contest.count}こ集めたね。`,
+    `なんごくコインを${coins}まい渡すよ。看板で交換できるよ。`],600);
+}
+/* キャンプの来客（新規住民候補） */
+const guestState={id:null,group:null,pos:new THREE.Vector3(-33,0,9),angle:0,wait:0,target:null,walkT:0};
+function guestToday(){
+  const taken=Object.values(S.residentSwap||{});
+  const candidates=Object.keys(GUESTS).filter(id=>!taken.includes(id));
+  if(!candidates.length) return null;
+  const hasVacancy=Object.keys(S.movedOut||{}).some(id=>S.movedOut[id]);
+  if(hasVacancy) return candidates[0];
+  return dateSeed(todayStr()+'guest')<0.45?candidates[Math.floor(dateSeed(todayStr()+'guest2')*candidates.length)]:null;
+}
+function refreshGuest(){
+  const id=guestToday();
+  if(guestState.group){ scene.remove(guestState.group); guestState.group=null; }
+  guestState.id=id;
+  if(!id) return;
+  const g=GUESTS[id];
+  guestState.group=makeAnimal2({...g,guestId:id});
+  guestState.group.scale.setScalar(1.12);
+  guestState.group.position.copy(guestState.pos);
+  scene.add(guestState.group);
+}
+function talkGuest(){
+  const g=GUESTS[guestState.id]; if(!g||!guestState.group) return;
+  player.angle=Math.atan2(guestState.pos.x-player.pos.x,guestState.pos.z-player.pos.z);
+  const vacancy=Object.keys(S.movedOut||{}).find(id=>S.movedOut[id]);
+  const friend=(S.guestFriend[g.id]||0)+1;
+  S.guestFriend[g.id]=friend; save();
+  setExpression(guestState.group.userData,'happy');
+  const lines=[`やあ、ぼくは${g.name}。${g.species}だよ。`,pick(g.lines)];
+  if(vacancy&&friend>=2){
+    lines.push('空き家があるって聞いたよ。ぼく、この村に住んでもいい？');
+    showDialogue(g.name,lines,g.pitch,async()=>{
+      setExpression(guestState.group.userData,'normal');
+      const choice=await choose(['住んでいいよ！','また今度ね']);
+      if(choice===0){
+        S.residentSwap[vacancy]=g.id;
+        delete S.movedOut[vacancy];
+        S.friendship[vacancy]=5;
+        save(); AudioSys.jingle();
+        toast(`${g.name}が村に引っ越してきた！再読み込みで家に入るよ`,4200);
+        refreshGuest();
+      }
+    });
+  }else{
+    if(vacancy) lines.push('この村、気に入ったなあ。もっと仲良くなりたいな。');
+    showDialogue(g.name,lines,g.pitch,()=>setExpression(guestState.group.userData,'normal'));
+  }
+}
+/* 博物館展示の実体化（寄贈した種類が台に並ぶ） */
+let museumExhibitGroup=null;
+function refreshMuseumExhibits(){
+  const room=interiors.museum; if(!room) return;
+  if(museumExhibitGroup) room.group.remove(museumExhibitGroup);
+  museumExhibitGroup=new THREE.Group();
+  const ids=Object.keys(S.museum).filter(id=>ITEMS[id]).slice(0,24);
+  ids.forEach((id,i)=>{
+    const kind=ITEMS[id].kind;
+    const x=-5.6+(i%8)*1.6, z=kind==='fossil'?2.6:kind==='bug'?-0.6:1.2;
+    const ped=cyl(stoneMat(0xc9c2b4),0.42,0.75,x,0.38,z);
+    museumExhibitGroup.add(ped);
+    let obj;
+    if(kind==='fish'){
+      obj=new THREE.Group();
+      obj.add(ball(clay(0xf58a2a),0.42,0.2,0.13,0,0,0));
+      obj.add(ball(clay(0xf58a2a),0.2,0.26,0.05,-0.5,0,0));
+    }else if(kind==='bug'){ obj=makeBug(id); obj.scale.setScalar(1.15); }
+    else{
+      obj=new THREE.Group();
+      obj.add(ball(clay(0xf3ead2),0.34,0.26,0.3,0,0,0));
+      obj.add(cyl(clay(0xe8dcc2),0.09,0.7,0.3,0.15,0));
+    }
+    obj.position.set(x,1.05,z);
+    museumExhibitGroup.add(obj);
+  });
+  room.group.add(museumExhibitGroup);
+}
+refreshMuseumExhibits();
+/* キャラの影は体と頭だけに絞り、影マップのドローコールを減らす */
+function trimShadowCasters(group){
+  const u=group.userData;
+  const keep=new Set();
+  [u.body,u.head].forEach(part=>{ if(part) part.traverse(o=>keep.add(o)); });
+  group.traverse(o=>{ if(o.isMesh&&!keep.has(o)) o.castShadow=false; });
+}
+trimShadowCasters(player.group);
+villagers.forEach(v=>{
+  trimShadowCasters(v.group);
+  if(S.movedOut[v.id]) v.group.visible=false;
+});
+refreshGuest();
+applySeasonWeather();
+updateMailBadge();
+
 /* ---------- インタラクション ---------- */
+function plantItem(id){
+  if((S.bag[id]||0)<=0||ui.inside) return false;
+  const fx=player.pos.x+Math.sin(player.angle)*1.1;
+  const fz=player.pos.z+Math.cos(player.angle)*1.1;
+  if(isWater(fx,fz)){ toast('そこには植えられないよ'); return false; }
+  addItem(id,-1);
+  if(id==='seed'){
+    S.flowers.push({x:+fx.toFixed(1),z:+fz.toFixed(1),c:randi(0,FLOWER_COLORS.length-1),watered:todayStr()});
+    refreshFlowers(); save();
+    AudioSys.pop(); toast('はなのたねを植えた！水をやると交配するかも');
+  }else{
+    const pt={x:+fx.toFixed(1),z:+fz.toFixed(1),day:todayStr()};
+    S.plantedTrees.push(pt); spawnPlantedTree(pt); save();
+    AudioSys.pop(); toast('きのなえを植えた！明日には大きくなるよ');
+  }
+  return true;
+}
+function waterFlower(f){
+  swingTool('watering',()=>{
+    AudioSys.waterPour();
+    f.watered=todayStr(); refreshFlowers(); save();
+    toast(`${FLOWER_NAMES[f.c]}の花に水をやった。明日、交配するかも`);
+  });
+}
+function chopTree(tree){
+  player.angle=Math.atan2(tree.x-player.pos.x,tree.z-player.pos.z);
+  swingTool('axe',()=>{
+    AudioSys.chop(); tree.shakeT=0.6; tree.hits=(tree.hits||0)+1;
+    if(tree.fruitTree&&tree.fruitTree.hasFruit) shakeTree(tree.fruitTree);
+    if(tree.choppable&&tree.hits>=3&&!tree.felled){
+      tree.felled=true;
+      tree.group.visible=false;
+      const stump=new THREE.Group();
+      stump.position.set(tree.x,groundY(tree.x,tree.z),tree.z);
+      stump.add(cyl(barkMat(),0.52,0.55,0,0.28,0));
+      stump.add(cyl(woodMat(0xe8d0a8),0.46,0.08,0,0.58,0));
+      scene.add(stump); tree.stump=stump;
+      S.chopped.push(allTrees.indexOf(tree)); S.choppedDay=todayStr(); save();
+      for(let i=0;i<3;i++)
+        addPickup(tree.x+rand(-1.4,1.4),tree.z+rand(0.7,1.7),'wood',g=>{
+          const log=cyl(woodMat(0xa9743f),0.17,0.95,0,0.18,0);
+          log.rotation.z=Math.PI/2; log.rotation.y=rand(TAU); g.add(log);
+        });
+      AudioSys.thud();
+      toast('木を切り倒した！枝が落ちたよ。明日また生えるよ');
+    }else{
+      addPickup(tree.x+rand(-1.2,1.2),tree.z+rand(0.8,1.6),'wood',g=>{
+        const log=cyl(woodMat(0xa9743f),0.17,0.95,0,0.18,0);
+        log.rotation.z=Math.PI/2; log.rotation.y=rand(TAU); g.add(log);
+      });
+      toast(tree.choppable?`コーン！あと${3-tree.hits}回で切れそう`:'枝が落ちた！');
+    }
+  });
+}
+function shootBalloon(){
+  player.angle=Math.atan2(balloon.pos.x-player.pos.x,balloon.pos.z-player.pos.z);
+  swingTool('slingshot',()=>{
+    AudioSys.shoot();
+    const d=Math.hypot(balloon.pos.x-player.pos.x,balloon.pos.z-player.pos.z);
+    if(balloon.active&&!balloon.falling&&d<11){
+      balloon.falling=true; balloon.vy=0;
+      setTimeout(()=>AudioSys.balloonPop(),180);
+      toast('当たった！');
+    }else toast('届かない…風船の下に近づいて');
+  });
+}
 let currentAction=null; // {icon,label,run}
 function nearest(list,maxD,fn){
   let best=null,bd=maxD;
@@ -2534,28 +4568,105 @@ function nearest(list,maxD,fn){
     if(d<bd){ bd=d; best=it; } });
   return best;
 }
+function toolGate(toolId,action){
+  if(S.tool===toolId) return action;
+  if(S.tools[toolId]) return {icon:TOOLS[toolId].icon,label:'持ち替える',
+    run:()=>equipTool(toolId)};
+  return {icon:TOOLS[toolId].icon,label:'道具がいる',
+    run:()=>toast(`${TOOLS[toolId].name}が必要だよ。うみかぜ商店で買えるよ`)};
+}
 function detectAction(){
   if(ui.mode!=='play') return null;
-  if(ui.inside){
-    if(player.pos.z>3.1) return {icon:'door',label:'そとへ',run:exitHouse};
-    return {icon:'sofa',label:'もようがえ',run:()=>openPanel('decorate')};
+  if(ISLAND_ON){
+    if(Math.hypot(player.pos.x-ISLAND.x,player.pos.z-(ISLAND.z+13))<3.2)
+      return {icon:'boat',label:'船で帰る',run:()=>travelIsland(false)};
+    if(Math.hypot(player.pos.x-(ISLAND.x+2.8),player.pos.z-(ISLAND.z+7.5))<3)
+      return {icon:'pin',label:'大会・交換',run:()=>openPanel('island')};
+    const pk=nearest(pickups.filter(p=>!p.taken&&p.islandDig),1.9,p=>p);
+    if(pk) return toolGate('shovel',{icon:'shovel',label:'ほる',run:()=>digFossil(pk)});
+    const bug=nearest(bugs.filter(b=>!b.caught),3.4,b=>b.pos);
+    if(bug) return toolGate('net',{icon:'net',label:'むしとり',run:()=>catchBug(bug)});
+    const tree=nearest(fruitTrees.filter(t=>t.hasFruit&&t.island),2.6,t=>t);
+    if(tree) return {icon:'fruit',label:'ゆらす',run:()=>shakeTree(tree)};
+    const water=nearWater(player.pos.x,player.pos.z);
+    if(water) return toolGate('rod',{icon:'fish',label:'つる',run:()=>startFishing(water)});
+    return {icon:'hand',label:'しらべる',run:()=>{ AudioSys.pop();
+      toast(pick(['南国の風が気持ちいい','ヤシの木が揺れている','波の音が心地いい'])); }};
   }
-  const v=nearest(villagers,2.6,v=>v.pos);
+  if(ui.inside){
+    const room=currentRoom();
+    if(player.pos.z>room.d/2-0.9) return {icon:'door',label:'そとへ',run:exitInterior};
+    if(ui.inside==='home'){
+      const bed=S.placed.find(f=>f.id==='bed'&&Math.hypot(player.pos.x-f.x,player.pos.z-f.z)<2.2);
+      if(bed) return {icon:'bed',label:'ねる',run:sleepAtHome};
+      return {icon:'sofa',label:'もようがえ',run:()=>openPanel('decorate')};
+    }
+    if(ui.inside==='shop'&&player.pos.z<2.2)
+      return {icon:'talk',label:'ポポとはなす',run:shopCounter};
+    if(ui.inside==='townhall'&&player.pos.z<1.6)
+      return {icon:'talk',label:'モカとはなす',run:talkTownhall};
+    if(ui.inside==='museum'&&player.pos.x>3.4&&player.pos.z>0&&player.pos.z<3.6)
+      return {icon:'museum',label:'きぞうする',run:()=>openPanel('museum')};
+    if(ui.inside.startsWith('villager_')){
+      const v=villagers.find(x=>x.id===ui.inside.slice(9));
+      if(v&&v.group.visible&&dist2d(player.pos,v.pos)<3)
+        return {icon:'talk',label:'はなす',run:()=>talkTo(v,true)};
+      return {icon:'hand',label:'へやを見る',run:()=>{
+        AudioSys.pop();
+        toast(v?`${v.name}の部屋だ。${pick(['いい匂いがする','家具の置き方が素敵だ','のんびりした空気だ'])}`:'誰かの部屋だ');
+      }};
+    }
+    return {icon:'hand',label:'しらべる',run:()=>{ AudioSys.pop(); toast(room.label+'の中だ'); }};
+  }
+  const v=nearest(villagers.filter(x=>x.group.visible),2.6,v=>v.pos);
   if(v) return {icon:'talk',label:'はなす',run:()=>talkTo(v)};
-  const door=nearest(doors,2.4,d=>d);
-  if(door) return {icon:door.kind==='shop'?'leaf':door.kind==='board'?'pin':'door',
-    label:door.kind==='shop'?'おみせ':door.kind==='board'?'よむ':
-      door.kind==='townhall'?'役場':door.kind==='station'?'えき':'入る',
+  if(guestState.group&&guestState.group.visible&&
+     Math.hypot(player.pos.x-guestState.pos.x,player.pos.z-guestState.pos.z)<2.8)
+    return {icon:'talk',label:'はなす',run:talkGuest};
+  const benchSpots=[[-3.6,4.6],[3.6,4.6],[-2.2,14.8],[2.2,-14.6],[-29.5,1.5],[29.5,1.5]];
+  const bench=benchSpots.find(([x,z])=>Math.hypot(player.pos.x-x,player.pos.z-z)<1.7);
+  if(bench) return {icon:'chair',label:'すわる',run:()=>{ doEmote('sit'); toast('ベンチでひとやすみ'); }};
+  const door=nearest(doors,2.6,d=>d);
+  if(door) return {icon:door.kind==='shop'?'leaf':door.kind==='board'?'pin':door.kind==='museum'?'museum':
+      door.kind==='mailbox'?'mail':door.kind==='boat'?'boat':'door',
+    label:door.kind==='shop'?'おみせに入る':door.kind==='board'?'よむ':
+      door.kind==='townhall'?'役場に入る':door.kind==='station'?'えき':
+      door.kind==='museum'?'博物館に入る':door.kind==='mailbox'?'てがみ':
+      door.kind==='boat'?'島へ行く':'入る',
     run:()=>useDoor(door)};
   const pk=nearest(pickups.filter(p=>!p.taken),1.9,p=>p);
-  if(pk) return pk.dig?{icon:'shovel',label:'ほる',run:()=>digFossil(pk)}
-                      :{icon:'hand',label:'ひろう',run:()=>pickUp(pk)};
+  if(pk){
+    if(pk.dig) return toolGate('shovel',{icon:'shovel',label:'ほる',run:()=>digFossil(pk)});
+    return {icon:'hand',label:'ひろう',run:()=>pickUp(pk)};
+  }
+  if(balloon.active&&!balloon.falling&&
+     Math.hypot(balloon.pos.x-player.pos.x,balloon.pos.z-player.pos.z)<11)
+    return toolGate('slingshot',{icon:'slingshot',label:'落とす',run:shootBalloon});
   const bug=nearest(bugs.filter(b=>!b.caught),3.4,b=>b.pos);
-  if(bug) return {icon:'net',label:'むしとり',run:()=>catchBug(bug)};
+  if(bug) return toolGate('net',{icon:'net',label:'むしとり',run:()=>catchBug(bug)});
+  const anyTree=nearest(allTrees.filter(t=>!t.felled),2.4,t=>t);
+  if(anyTree&&S.tool==='axe')
+    return {icon:'axe',label:'木を切る',run:()=>chopTree(anyTree)};
+  const flower=nearest(S.flowers,1.9,f=>f);
+  if(flower&&S.tool==='watering')
+    return {icon:'watering',label:'水をやる',run:()=>waterFlower(flower)};
+  if(flower&&S.tool==='shovel')
+    return {icon:'shovel',label:'花を植え替える',run:()=>{
+      swingTool('shovel',()=>{
+        AudioSys.dig();
+        S.flowers.splice(S.flowers.indexOf(flower),1);
+        refreshFlowers(); addItem('seed'); save();
+        toast('花を掘り上げて、たねとして持ち帰った');
+      });
+    }};
   const tree=nearest(fruitTrees.filter(t=>t.hasFruit),2.3,t=>t);
   if(tree) return {icon:'fruit',label:'ゆらす',run:()=>shakeTree(tree)};
   const water=nearWater(player.pos.x,player.pos.z);
-  if(water) return {icon:'fish',label:'つる',run:()=>startFishing(water)};
+  if(water) return toolGate('rod',{icon:'fish',label:'つる',run:()=>startFishing(water)});
+  if(flower) return {icon:'flower',label:'花を見る',run:()=>{
+    AudioSys.pop();
+    toast(`${FLOWER_NAMES[flower.c]}の花だ。${flower.watered===todayStr()?'水をやったばかりで元気だ':'ジョウロで水をやると交配するかも'}`);
+  }};
   return {icon:'hand',label:'しらべる',run:()=>{
     AudioSys.pop();
     const h=gameHour();
@@ -2563,7 +4674,7 @@ function detectAction(){
       :['いい天気だなあ','海の匂いがする','村は今日ものんびりだ']));
   }};
 }
-function talkTo(v){
+function talkTo(v,indoor=false){
   player.angle=Math.atan2(v.pos.x-player.pos.x,v.pos.z-player.pos.z);
   v.angle=Math.atan2(player.pos.x-v.pos.x,player.pos.z-v.pos.z);
   v.wait=Math.max(v.wait,3.5); v.target=null;
@@ -2571,39 +4682,73 @@ function talkTo(v){
   const f=S.friendship[v.id]||0;
   const today=todayStr();
   let lines=[];
-  if(S.greetedDay[v.id]!==today){
-    S.greetedDay[v.id]=today;
-    if(S.playerName) lines.push(pick([
-      `やあ、${playerName()}村長！`,`${playerName()}、こんにちは！`,
-      `あ、${playerName()}だ。${villageName()}は今日もいい感じだよ。`]));
-    lines.push(night?pick(v.night):pick(v.lines));
-    if(f>=6) lines.push('いつも話しかけてくれて、ありがとうね。');
+  const d=new Date();
+  const isBirthday=BIRTHDAYS[v.id]===`${d.getMonth()+1}-${d.getDate()}`;
+  // おつかい完了が最優先（済んだらすぐ撤収できる: 桜井原則）
+  const questDone=completeQuestIfPossible(v);
+  if(questDone){
+    lines.push(...questDone);
   }else{
-    lines.push(pick(night?v.night:v.lines));
-  }
-  // たまにプレゼント / お願い
-  let gift=null;
-  if(Math.random()<0.22){
-    gift=pick(['fruit_mikan','fruit_ringo','fruit_momo','flower','shell']);
-    lines.push(`そうだ、これあげる。${ITEMS[gift].name}だよ。`);
-  }else if(Math.random()<0.3){
-    const req=pick(['fish_aji','bug_chou','fruit_mikan','shell']);
-    if((S.bag[req]||0)>0){
-      lines.push(`あ、それ${ITEMS[req].name}？ちょうど欲しかったんだ。交換しない？`);
-      lines.push('ありがとう！お礼にコインをあげるね。');
-      addItem(req,-1); const pay=ITEMS[req].price*2; S.money+=pay; updateMoney();
-      setTimeout(()=>toast(`お礼に ${pay} コインもらった！`),600);
+    if(indoor) lines.push(pick([
+      `あ、${playerName()}。家に来てくれたんだ。ゆっくりしてって。`,
+      '部屋、見てってよ。模様替えしたばかりなんだ。',
+      'お茶でも淹れようか。座って座って。',
+    ]));
+    if(isBirthday) lines.push('今日はぼくの誕生日なんだ！覚えててくれた？');
+    if(S.greetedDay[v.id]!==today){
+      S.greetedDay[v.id]=today;
+      if(S.playerName) lines.push(pick([
+        `やあ、${playerName()}村長！`,`${playerName()}、こんにちは！`,
+        `あ、${playerName()}だ。${villageName()}は今日もいい感じだよ。`]));
+      const wth=weatherOf();
+      if(wth==='rain') lines.push(pick(['雨の日は魚がよく釣れるらしいよ。','かたつむり、見た？雨の日は多いんだ。']));
+      else if(wth==='snow') lines.push('雪だねえ。足跡つけるの、楽しいよね。');
+      else if(seasonOf()==='spring') lines.push('桜がきれいだね。花びらが舞ってるよ。');
+      else if(seasonOf()==='autumn') lines.push('紅葉がきれいだね。さんまの季節だよ。');
+      lines.push(night?pick(v.night):pick(v.lines));
+      if(f>=15) lines.push('あなたとは、もう家族みたいだね。');
+      else if(f>=6) lines.push('いつも話しかけてくれて、ありがとうね。');
     }else{
-      lines.push(`今度、${ITEMS[req].name}を見つけたら見せてほしいな。`);
+      lines.push(pick(night?v.night:v.lines));
+      if(f>=10) lines.push(pick(['ねえ、今度島に行ってみない？','手紙、書いてくれたらうれしいな。','公共事業、進んでる？楽しみだね。']));
+    }
+    // おつかい依頼 or プレゼント
+    const quest=maybeOfferQuest(v);
+    if(quest){
+      lines.push(quest.type==='deliver'
+        ? `お願いがあるんだ。${questText(quest)}くれない？お礼は${quest.reward}コインだよ。`
+        : `お願いがあるんだ。${questText(quest)}くれない？お礼は${quest.reward}コインだよ。`);
     }
   }
+  let gift=null;
+  if(!questDone&&Math.random()<(f>=10?0.3:0.18)){
+    gift=pick(['fruit_mikan','fruit_ringo','fruit_momo','flower','shell']);
+    lines.push(`そうだ、これあげる。${ITEMS[gift].name}だよ。`);
+  }
+  // 引っ越し相談（仲良し度が低い住民が月1回ほど）
+  const considerMove=!questDone&&f<3&&dateSeed(today+v.id+'move')<0.06&&!S.movedOut[v.id];
   S.friendship[v.id]=f+1; save();
-  setExpression(v.group.userData,'happy');
+  setExpression(v.group.userData,considerMove?'sad':'happy');
   setExpression(player.group.userData,'happy');
-  showDialogue(v.name,lines,v.pitch,()=>{
-    setExpression(v.group.userData,'normal');
+  if(considerMove) lines.push('実は…引っ越しを考えてるんだ。新しい村も見てみたいなって。');
+  showDialogue(v.name,lines,v.pitch,async()=>{
     setExpression(player.group.userData,'normal');
     if(gift){ addItem(gift); AudioSys.jingle(); getCard(gift,v.name+'からのプレゼント'); }
+    if(considerMove){
+      const choice=await choose(['行かないでほしい','見送るよ']);
+      if(choice===0){
+        S.friendship[v.id]+=5; save();
+        setExpression(v.group.userData,'happy');
+        showDialogue(v.name,['…わかった。もう少し、この村にいるよ。ありがとう。'],v.pitch,
+          ()=>setExpression(v.group.userData,'normal'));
+      }else{
+        S.movedOut[v.id]=today; save();
+        v.group.visible=false;
+        toast(`${v.name}は引っ越していった。キャンプに新しい来客が来るかも`,4200);
+        refreshGuest();
+      }
+    }else setExpression(v.group.userData,'normal');
+    checkAchievements();
   });
 }
 function useDoor(door){
@@ -2611,82 +4756,208 @@ function useDoor(door){
   if(door.kind==='home') enterHouse();
   else if(door.kind==='shop'){
     const h=gameHour();
-    if(h>=22||h<7){ showDialogue('うみかぜ商店',['ごめんね、今は閉まってるんだ。朝7時から夜10時まで開いてるよ。'],560); }
-    else openPanel('shop');
+    const openH=S.ordinance==='early'?6:7, closeH=S.ordinance==='night'?24:22;
+    if(h>=closeH||h<openH){ showDialogue('うみかぜ商店',[`ごめんね、今は閉まってるんだ。朝${openH}時から夜${closeH===24?12:closeH}時まで開いてるよ。`],560); }
+    else enterInterior('shop');
   }
+  else if(door.kind==='mailbox'){ deliverLetters(); openPanel('mail'); }
+  else if(door.kind==='boat'){ travelIsland(true); }
+  else if(door.kind==='museum'){ enterInterior('museum'); }
   else if(door.kind==='station'){
     showDialogue(villageName()+'駅',[
       `${villageName()}駅だ。電車は、のんびり走っているらしい。`,
       'また旅に出たくなったら、ここから出発できるよ。',
     ],600);
   }
-  else if(door.kind==='townhall'){
-    if(S.loan>0){
-      // 頭金は一括払い（本家式）
-      if(S.money>=S.loan){
-        const pay=S.loan;
-        S.money-=pay; S.loan=0; updateMoney(); save();
-        AudioSys.coin();
-        showDialogue('モカ',[
-          `${playerName()}村長、家の頭金ですね。${pay.toLocaleString()}コイン、たしかに受け取りました！`,
-          'これでテントから家への建て替え手続きが進められます。おめでとうございます！',
-        ],secretary.pitch);
-      }else{
-        showDialogue('モカ',[
-          `${playerName()}村長、こんにちは。家の頭金は ${S.loan.toLocaleString()}コインの一括払いです。`,
-          `今のお持ちは ${S.money.toLocaleString()}コインですね。釣りや虫とりで稼いだら、ここへ持ってきてください。`,
-        ],secretary.pitch);
-      }
+  else if(door.kind==='townhall'){ enterInterior('townhall'); }
+  else if(door.kind==='board'){ openPanel('board'); }
+  else if(door.kind==='villager'){ enterInterior('villager_'+door.id); }
+}
+function shopCounter(){
+  showDialogue('ポポ',[
+    `いらっしゃい、${playerName()}村長！うみかぜ商店へようこそ。`,
+    '道具も家具も種も置いてるよ。持ち物は買い取るからね。',
+  ],shopkeeper.pitch,()=>openPanel('shop'));
+}
+async function sleepAtHome(){
+  setExpression(player.group.userData,'sleepy');
+  await fadeTo(true);
+  save();
+  const arrived=deliverLetters();
+  await waitMs(500);
+  await fadeTo(false);
+  setExpression(player.group.userData,'happy');
+  toast(arrived?'よく寝た！手紙が届いているみたい':'よく寝た！すっきりした',3200);
+  setTimeout(()=>setExpression(player.group.userData,'normal'),2000);
+}
+function talkTownhall(){
+  showDialogue('モカ',[
+    `${playerName()}村長、こんにちは！${villageName()}は${SEASON_LABEL[seasonOf()]}・${WEATHER_LABEL[weatherOf()]}です。`,
+    '増築・ローンの相談ですか？それとも貯金・条例・公共事業ですか？',
+  ],secretary.pitch,async()=>{
+    const choice=await choose(['増築・ローン','貯金・条例・公共事業','やめておく']);
+    if(choice===0) townhallCounter();
+    else if(choice===1) openPanel('townhall');
+  });
+}
+function townhallCounter(){
+  const level=S.houseLevel||0;
+  if(S.loan>0){
+    if(S.money>=S.loan){
+      const pay=S.loan;
+      S.money-=pay; S.loan=0; S.houseLevel=Math.max(level,1);
+      homeGroup.scale.setScalar(1+S.houseLevel*0.09); applyHomeSize();
+      updateMoney(); save(); AudioSys.coin();
+      showDialogue('モカ',[
+        `${playerName()}村長、家の頭金ですね。${pay.toLocaleString()}コイン、たしかに受け取りました！`,
+        'テントから家への建て替えが完了しました。おめでとうございます！',
+        `次は増築もできますよ。費用は ${HOME_COSTS[1].toLocaleString()}コインです。`,
+      ],secretary.pitch);
+    }else{
+      showDialogue('モカ',[
+        `${playerName()}村長、こんにちは。家の頭金は ${S.loan.toLocaleString()}コインの一括払いです。`,
+        `今のお持ちは ${S.money.toLocaleString()}コインですね。釣りや虫とり、道具を使った収集で稼いでください。`,
+      ],secretary.pitch);
+    }
+    return;
+  }
+  if(level<3){
+    const cost=HOME_COSTS[level+1]||HOME_COSTS[3];
+    if(S.money>=cost){
+      S.money-=cost; S.houseLevel=level+1;
+      homeGroup.scale.setScalar(1+S.houseLevel*0.09); applyHomeSize();
+      updateMoney(); save(); AudioSys.coin(); AudioSys.jingle();
+      showDialogue('モカ',[
+        `増築の手続きですね。${cost.toLocaleString()}コイン、受け取りました！`,
+        `お家が広くなりましたよ（増築 ${S.houseLevel} 段階目）。家具をたくさん置けますね。`,
+      ],secretary.pitch);
     }else{
       showDialogue('モカ',[
         `${playerName()}村長、こんにちは！${villageName()}は今日も平和です。`,
-        '何かあったら、いつでも役場に来てくださいね。',
+        `次の増築は ${cost.toLocaleString()}コインです。今のお持ちは ${S.money.toLocaleString()}コインですね。`,
+        '博物館への寄贈や、風船プレゼントも村の楽しみですよ。',
       ],secretary.pitch);
     }
+    return;
   }
-  else if(door.kind==='board'){
-    const d=new Date(), ph=phaseOf(gameHour());
-    showDialogue('けいじばん',[
-      `「${d.getMonth()+1}月${d.getDate()}日　${ph.label}の${villageName()}だより」`,
-      pick(['海辺に貝がらが流れ着いているみたい。','川のほとりで、大きな魚の影を見た人がいるらしい。',
-        '果物の木は、揺らすと実が落ちるよ。','地面のキラキラは化石のサイン。掘ってみてね。',
-        '夜の川辺では、ほたるが見られるかも。','お店の家具で、部屋の模様替えができるよ。']),
-    ],600);
-  }
-  else if(door.kind==='villager'){
-    const v=villagers.find(x=>x.id===door.id);
-    showDialogue(door.label,[`${v.name}の家だ。${pick(['中から鼻歌が聞こえる。','いい匂いがする。ごはん中かな。','窓から手を振ってくれた。'])}`],v.pitch);
-  }
+  showDialogue('モカ',[
+    `${playerName()}村長、こんにちは！お家は最大まで増築済みです。`,
+    '何かあったら、いつでも役場に来てくださいね。',
+  ],secretary.pitch);
 }
-function enterHouse(){
-  ui.inside=true; interior.visible=true; worldGroup.visible=false;
-  villagers.forEach(v=>v.group.visible=false); bugs.forEach(b=>b.group.visible=false);
-  player.pos.set(0,0,2.7); player.angle=Math.PI; player.target=null;
-  sun.castShadow=false; camPos.set(0,7.4,11.6);
-  $('#placeChip').innerHTML=iconSvg('home')+' じぶんの家'; $('#placeChip').classList.remove('hidden');
-  toast('おかえり！右下ボタンで模様替えできるよ');
+function villagerAtHome(v){
+  const h=gameHour();
+  if(h>=21||h<6.5) return true;
+  if(v.personality==='nonbiri') return h>=13&&h<16;
+  if(v.personality==='ottori') return h>=15&&h<18;
+  if(v.personality==='kimagure') return h>=10&&h<12;
+  return false;
 }
-function exitHouse(){
-  ui.inside=false; interior.visible=false; worldGroup.visible=true;
-  villagers.forEach(v=>v.group.visible=true); bugs.forEach(b=>b.group.visible=true);
-  player.pos.set(-6.5,0,11.2); player.angle=0; player.target=null;
-  sun.castShadow=true; camPos.set(-6.5,12.3,24.6);
+function enterInterior(id){
+  ui.inside=id;
+  worldGroup.visible=false;
+  bugs.forEach(b=>b.group.visible=false);
+  pets.forEach(p=>p.group.visible=false);
+  villagers.forEach(v=>v.group.visible=false);
+  secretary.group.visible=false; shopkeeper.group.visible=false;
+  interior.visible=(id==='home');
+  Object.entries(interiors).forEach(([k,r])=>r.group.visible=(k===id));
+  const room=currentRoom();
+  player.pos.set(0,0,room.d/2-1.1); player.angle=Math.PI; player.target=null;
+  sun.castShadow=false;
+  camPos.set(0,7.6,room.d/2+7.8);
+  // 室内NPC
+  if(id.startsWith('villager_')){
+    const v=villagers.find(x=>x.id===id.slice(9));
+    if(v&&villagerAtHome(v)){
+      v.group.visible=true;
+      v.pos.set(rand(-1.5,1.5),0,-1.2); v.angle=0; v.target=null; v.wait=9999;
+      v.group.position.copy(v.pos); v.group.rotation.y=0;
+      toast(`${v.name}が家にいた！話しかけてみよう`);
+    }else if(v){
+      toast(`${v.name}は外出中みたい。部屋を見せてもらおう`);
+    }
+  }
+  if(id==='shop'){
+    shopkeeper.group.visible=true;
+    shopkeeper.group.position.set(0,0,-1.1); shopkeeper.group.rotation.y=0;
+  }
+  if(id==='townhall'){
+    secretary.group.visible=true;
+    secretary.group.position.set(0,0,-2.2); secretary.group.rotation.y=0;
+  }
+  $('#placeChip').innerHTML=iconSvg(id==='museum'?'museum':'home')+' '+room.label;
+  $('#placeChip').classList.remove('hidden');
+  if(id==='home') toast('おかえり！右下ボタンで模様替えできるよ');
+  else if(id==='museum') toast('博物館だ。右の受付で寄贈できるよ');
+  else if(id==='shop') toast('いらっしゃい！カウンターでポポに話しかけてね');
+}
+function enterHouse(){ enterInterior('home'); }
+function exitInterior(){
+  const id=ui.inside, room=currentRoom();
+  ui.inside=false;
+  interior.visible=false;
+  Object.values(interiors).forEach(r=>r.group.visible=false);
+  worldGroup.visible=!ISLAND_ON;
+  bugs.forEach(b=>b.group.visible=true);
+  pets.forEach(p=>p.group.visible=!ISLAND_ON);
+  villagers.forEach(v=>{
+    v.group.visible=!ISLAND_ON&&!S.movedOut[v.id];
+    if(id==='villager_'+v.id){ v.pos.set(v.homePos.x,0,v.homePos.z); v.wait=rand(1,3); v.target=null; }
+  });
+  secretary.group.visible=true;
+  secretary.group.position.set(-15.6,0,-9.2); secretary.group.rotation.y=0.4;
+  shopkeeper.group.visible=false;
+  const exit=id==='home'?{x:-6.5,z:11.2}:(interiors[id]?interiors[id].exit:{x:0,z:10});
+  player.pos.set(exit.x,0,exit.z); player.angle=0; player.target=null;
+  sun.castShadow=true;
+  camPos.set(exit.x,12.3,exit.z+13.4);
   $('#placeChip').classList.add('hidden');
   AudioSys.door();
 }
+function exitHouse(){ exitInterior(); }
 function pickUp(pk){
   pk.taken=true; pk.group.visible=false;
+  if(pk.gift){
+    AudioSys.jingle();
+    if(Math.random()<0.55){
+      const fid=pick(Object.keys(FURNITURE));
+      S.furniture[fid]=(S.furniture[fid]||0)+1; save();
+      getCard(fid,'風船プレゼント！家に置けるよ');
+    }else{
+      const amount=pick([500,1000,1500,3000]);
+      S.money+=amount; updateMoney(); save();
+      toast(`風船プレゼント！${amount.toLocaleString()}コイン入っていた！`,3400);
+    }
+    return;
+  }
   addItem(pk.item); AudioSys.pop(); AudioSys.jingle();
   getCard(pk.item,`${ITEMS[pk.item].price} コインで売れる`);
 }
 function digFossil(pk){
-  setTool('shovel'); AudioSys.dig();
-  player.group.userData.armR.rotation.x=-1.6;
-  setTimeout(()=>{ player.group.userData.armR.rotation.x=0; setTool(null); },650);
-  pk.taken=true; pk.group.visible=false;
-  S.fossilDug.push(pk.fossilIndex); S.fossilDay=todayStr(); save();
-  addItem('fossil'); AudioSys.jingle();
-  getCard('fossil','お店で高く売れるかも');
+  swingTool('shovel',()=>{
+    AudioSys.dig();
+    pk.taken=true; pk.group.visible=false;
+    if(pk.islandDig){
+      const item=pick(['moneybag','fruit_mango','fruit_pine','island_coin','island_coin']);
+      if(item==='island_coin'){ S.islandCoins++; save(); toast('なんごくコインを掘り当てた！'); }
+      else { addItem(item); getCard(item,'島の宝物！'); }
+      AudioSys.jingle(); contestCount('dig');
+      setTimeout(()=>{ pk.taken=false; pk.group.visible=true; },60000);
+    }else if(pk.buried){
+      S.buriedDug.push(pk.buriedIndex); S.buriedDay=todayStr(); save();
+      const item=pick(['moneybag','moneybag','seed','sapling',pick(FOSSIL_KINDS)]);
+      addItem(item); AudioSys.jingle();
+      getCard(item,item==='moneybag'?'埋まっていたお宝！お店で売れる':'掘り当てた！');
+    }else{
+      S.fossilDug.push(pk.fossilIndex); S.fossilDay=todayStr(); save();
+      const fid=pick(FOSSIL_KINDS);
+      addItem(fid); S.dex[fid]=true; S.dexCount[fid]=(S.dexCount[fid]||0)+1; save();
+      addStat('fossil'); contestCount('dig');
+      AudioSys.jingle();
+      getCard(fid,'博物館に寄贈したり、お店で売ったりできる');
+    }
+  });
 }
 const fallingFruits=[];
 function shakeTree(tree){
@@ -2703,27 +4974,21 @@ function shakeTree(tree){
   S.fruitDay=todayStr(); save();
 }
 function catchBug(bug){
-  setTool('net'); AudioSys.swing();
-  const u=player.group.userData;
-  u.armR.rotation.x=-2.2;
-  setTimeout(()=>{ u.armR.rotation.x=-0.4; },160);
-  setTimeout(()=>{ u.armR.rotation.x=0; setTool(null); },620);
   player.angle=Math.atan2(bug.pos.x-player.pos.x,bug.pos.z-player.pos.z);
+  swingTool('net',null);
   const d=dist2d(player.pos,bug.pos);
   const chance=clamp(1.15-d*0.22,0.25,0.95);
   if(Math.random()<chance){
     bug.caught=true; bug.group.visible=false;
     addItem(bug.kind);
-    const isNew=!S.dex[bug.kind]; S.dex[bug.kind]=true; save();
+    const isNew=!S.dex[bug.kind]; S.dex[bug.kind]=true;
+    S.dexCount[bug.kind]=(S.dexCount[bug.kind]||0)+1; save();
+    addStat('bug'); contestCount('bug');
     AudioSys.jingle();
     getCard(bug.kind,isNew?'ずかんに登録した！':`${ITEMS[bug.kind].price} コインで売れる`);
     setTimeout(()=>{ // 新しい虫が湧く
       const idx=bugs.indexOf(bug); if(idx>=0){ scene.remove(bug.group); bugs.splice(idx,1); }
-      const h=gameHour(), night=h>=18.5||h<5;
-      const kind=night?pick(['bug_hotaru','bug_kabuto']):pick(['bug_chou','bug_ageha','bug_tento','bug_tonbo']);
-      const g=makeBug(kind); const x=rand(-20,20),z=rand(-16,14);
-      g.position.set(x,1.2,z); scene.add(g);
-      bugs.push({kind,group:g,pos:g.position,t:rand(100),center:{x,z},caught:false});
+      spawnOneBug();
     },4000);
   }else{
     toast('あっ、逃げちゃった…');
@@ -2760,24 +5025,31 @@ function endFishing(msg){
   if(fishing.bobber) scene.remove(fishing.bobber);
   if(fishing.fishShadow) scene.remove(fishing.fishShadow);
   fishing.bobber=fishing.fishShadow=null; fishing.state='idle';
-  setTool(null); ui.mode='play';
+  setTool(S.tool); ui.mode='play';
   $('#hintBar').classList.add('hidden');
   if(msg) toast(msg);
 }
+function fishingPlace(){
+  if(ISLAND_ON) return 'island';
+  if(player.pos.z>13||onPier(player.pos.x,player.pos.z)) return 'sea';
+  if(Math.hypot(player.pos.x+17,player.pos.z-10)<7||Math.hypot(player.pos.x+34,player.pos.z-6)<7.5) return 'pond';
+  return 'river';
+}
 function pickFish(){
-  const h=gameHour(), night=h>=18.5||h<5, sea=player.pos.z>13;
-  const table=sea
-    ? [['fish_aji',34],['fish_saba',26],['fish_tai',18],['fish_ika',night?18:8],['fish_hoshi',night?4:1]]
-    : [['fish_funa',36],['fish_koi',10],['fish_unagi',night?20:7],['fish_aji',20],['fish_hoshi',night?3:0]];
-  let total=table.reduce((a,[,w])=>a+w,0), r=rand(total);
-  for(const [id,w] of table){ if((r-=w)<=0) return id; }
-  return table[0][0];
+  const place=fishingPlace();
+  let pool=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='fish'&&
+    (SPECIES[id].place===place||(place==='island'&&SPECIES[id].place==='sea')||
+     (place==='pond'&&SPECIES[id].place==='river'&&Math.random()<0.4)));
+  if(place==='island') pool=pool.concat(['fish_maguro','fish_tai','fish_ei','fish_tako']);
+  return pickSpecies(pool);
 }
 function fishingAction(){
   if(fishing.state==='bite'){
     const id=pickFish();
     addItem(id);
-    const isNew=!S.dex[id]; S.dex[id]=true; save();
+    const isNew=!S.dex[id]; S.dex[id]=true;
+    S.dexCount[id]=(S.dexCount[id]||0)+1; save();
+    addStat('fish'); contestCount('fish');
     AudioSys.splash(); AudioSys.jingle();
     endFishing();
     getCard(id,isNew?'ずかんに登録した！':`${ITEMS[id].price} コインで売れる`);
@@ -2793,7 +5065,8 @@ function updateFishing(dt,t){
     const k=clamp(fishing.timer/0.65,0,1);
     bob.position.lerpVectors(fishing.from.clone().setY(1.6),fishing.to,k);
     bob.position.y+=Math.sin(k*Math.PI)*1.5;
-    if(k>=1){ fishing.state='wait'; fishing.timer=0; fishing.biteAt=rand(2.2,5.5);
+    if(k>=1){ fishing.state='wait'; fishing.timer=0;
+      fishing.biteAt=rand(2.2,5.5)*(weatherOf()==='rain'?0.62:weatherOf()==='snow'?1.35:1);
       AudioSys.splash(); }
   }else if(fishing.state==='wait'||fishing.state==='approach'||fishing.state==='bite'){
     bob.position.y=fishing.to.y+Math.sin(t*2.6)*0.05;
@@ -2878,8 +5151,9 @@ function endPointer(e){
     // タップ移動
     const p=screenToGround(e.clientX,e.clientY);
     if(p){
-      const tx=clamp(p.x,ui.inside?-4:WORLD.minX,ui.inside?4:WORLD.maxX);
-      const tz=clamp(p.z,ui.inside?-3.4:WORLD.minZ,ui.inside?3.6:18.2);
+      const room=ui.inside?currentRoom():null;
+      const tx=clamp(p.x,room?-room.w/2+0.4:WORLD.minX,room?room.w/2-0.4:WORLD.maxX);
+      const tz=clamp(p.z,room?-room.d/2+0.4:WORLD.minZ,room?room.d/2-0.2:23);
       player.target={x:tx,z:tz};
       const marker=$('#tapMarker');
       marker.style.left=e.clientX+'px'; marker.style.top=e.clientY+'px';
@@ -2893,6 +5167,17 @@ canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
 addEventListener('keydown',e=>{
   input.keys[e.key.toLowerCase()]=true;
+  if(ui.mode==='play'&&!ui.inside){
+    const idx=['1','2','3','4','5','6'].indexOf(e.key);
+    if(idx>=0) equipTool(TOOL_ORDER[idx]);
+    if(e.key.toLowerCase()==='q'){
+      const owned=TOOL_ORDER.filter(id=>S.tools[id]);
+      if(owned.length){
+        const next=owned[(owned.indexOf(S.tool)+1)%owned.length];
+        equipTool(next);
+      }
+    }
+  }
   if(e.key===' '||e.key.toLowerCase()==='e'){
     e.preventDefault();
     if(ui.mode==='dialogue') advanceDialogue();
@@ -2906,7 +5191,9 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 /* 模様替えタップ */
 function decorateTap(cx,cy){
   const p=screenToGround(cx,cy); if(!p) return;
-  const gx=clamp(Math.round(p.x),-4,4), gz=clamp(Math.round(p.z),-3,3);
+  const hr=homeRoom();
+  const gx=clamp(Math.round(p.x),-Math.floor(hr.w/2)+0.5,Math.floor(hr.w/2)-0.5),
+        gz=clamp(Math.round(p.z),-Math.floor(hr.d/2)+0.5,Math.floor(hr.d/2)-0.5);
   const existing=S.placed.findIndex(f=>Math.abs(f.x-gx)<0.6&&Math.abs(f.z-gz)<0.6);
   if(existing>=0){
     const f=S.placed[existing];
@@ -2927,25 +5214,36 @@ function decorateTap(cx,cy){
 /* ---------- 移動・衝突 ---------- */
 function collide(pos,r=0.45){
   if(ui.inside){
-    pos.x=clamp(pos.x,-4.1,4.1); pos.z=clamp(pos.z,-3.5,3.7);
-    S.placed.forEach(f=>{
+    const room=currentRoom();
+    pos.x=clamp(pos.x,-room.w/2+0.4,room.w/2-0.4);
+    pos.z=clamp(pos.z,-room.d/2+0.5,room.d/2-0.15);
+    if(ui.inside==='home') S.placed.forEach(f=>{
       if(f.id==='rug') return;
       const dx=pos.x-f.x,dz=pos.z-f.z,d=Math.hypot(dx,dz),min=0.95;
       if(d<min&&d>0.001){ pos.x=f.x+dx/d*min; pos.z=f.z+dz/d*min; }
     });
     return;
   }
+  if(ISLAND_ON){
+    const dx=pos.x-ISLAND.x, dz=pos.z-ISLAND.z, d=Math.hypot(dx,dz);
+    const onDock=Math.abs(pos.x-ISLAND.x)<1.6&&pos.z>ISLAND.z+11;
+    if(!onDock&&d>14.2){ pos.x=ISLAND.x+dx/d*14.2; pos.z=ISLAND.z+dz/d*14.2; }
+    if(onDock) pos.z=Math.min(pos.z,ISLAND.z+17.2);
+    return;
+  }
   pos.x=clamp(pos.x,WORLD.minX,WORLD.maxX);
-  pos.z=clamp(pos.z,WORLD.minZ,17.15);
+  pos.z=clamp(pos.z,WORLD.minZ,onPier(pos.x,pos.z)?23.1:17.15);
   if(isWater(pos.x,pos.z)){
-    // 水には入れない（橋は通れる）
-    if(!(Math.abs(pos.x)<=2.1&&Math.abs(pos.z+20.5)<2.4)){
-      pos.z=pos.z>13?17.15:(pos.z<-18?-18.4:pos.z);
-      if(Math.hypot(pos.x+17,pos.z-10)<4.7){
-        const a=Math.atan2(pos.x+17,pos.z-10);
-        pos.x=-17+Math.sin(a)*4.7; pos.z=10+Math.cos(a)*4.7;
+    // 水には入れない（橋・桟橋は通れる）
+    if(pos.z>13) pos.z=17.15;
+    else if(Math.abs(pos.z+20.5)<1.9) pos.z=pos.z<-20.5?-22.5:-18.5;
+    else if(Math.abs(pos.x-24)<2.0&&pos.z<-19) pos.x=pos.x<24?21.9:26.1;
+    [[-17,10,4.7],[-34,6,5.15]].forEach(([px,pz,pr])=>{
+      if(Math.hypot(pos.x-px,pos.z-pz)<pr){
+        const a=Math.atan2(pos.x-px,pos.z-pz);
+        pos.x=px+Math.sin(a)*pr; pos.z=pz+Math.cos(a)*pr;
       }
-    }
+    });
   }
   colliders.forEach(c=>{
     const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),min=c.r+r*0.6;
@@ -2983,11 +5281,13 @@ function updatePlayer(dt,t){
     player.walkT+=dt*(0.6+player.speed/speedMax*0.7);
     stepAcc+=player.speed*dt;
     if(stepAcc>2.1){ stepAcc=0; AudioSys.footstep(player.pos.z<15.5); }
-    if(Math.random()<dt*2) S.pos=[+player.pos.x.toFixed(1),+player.pos.z.toFixed(1)],save();
+    if(!ISLAND_ON&&Math.random()<dt*2) S.pos=[+player.pos.x.toFixed(1),+player.pos.z.toFixed(1)],save();
   }
+  player.pos.y=ui.inside?0:ISLAND_ON?0.42:(onPier(player.pos.x,player.pos.z)?0.5:groundY(player.pos.x,player.pos.z));
   player.group.position.copy(player.pos);
   player.group.rotation.y=player.angle;
   animateWalk(player.group.userData,player.walkT,clamp(player.speed/speedMax,0,1));
+  updateToolAnim(dt);
   blink(player.group.userData,t,0);
 }
 /* 村のペット: Kenney Cube Pets (CC0) の既存glTFモデルを実際に読み込む。
@@ -3035,7 +5335,7 @@ function updatePets(dt,t){
     p.wait-=dt;
     if(!p.target&&p.wait<=0){
       if(Math.random()<0.18){ petSetState(p,'dance'); p.wait=rand(2,4); return; }
-      p.target={x:clamp(p.pos.x+rand(-7,7),-15,15),z:clamp(p.pos.z+rand(-5,5),-2,15)};
+      p.target={x:clamp(p.pos.x+rand(-9,9),-34,36),z:clamp(p.pos.z+rand(-6,6),-14,15)};
     }
     if(p.target){
       const dx=p.target.x-p.pos.x,dz=p.target.z-p.pos.z,d=Math.hypot(dx,dz);
@@ -3049,8 +5349,9 @@ function updatePets(dt,t){
         else{ p.pos.x=nx; p.pos.z=nz; }
       }
     }else if(p.state==='dance'&&p.wait<=0){ petSetState(p,'idle'); p.wait=rand(1,3); }
-    p.group.position.set(p.pos.x,0,p.pos.z);
+    p.group.position.set(p.pos.x,groundY(p.pos.x,p.pos.z),p.pos.z);
     p.group.rotation.y=p.angle;
+    p.group.visible=Math.hypot(p.pos.x-player.pos.x,p.pos.z-player.pos.z)<58;
   });
 }
 function updateVillagers(dt,t){
@@ -3082,10 +5383,12 @@ function updateVillagers(dt,t){
         });
         v.pos.x=clamp(v.pos.x,WORLD.minX,WORLD.maxX);
         v.pos.z=clamp(v.pos.z,WORLD.minZ,17.5);
+        v.pos.y=groundY(v.pos.x,v.pos.z);
         v.walkT+=dt; speed01=sp/3;
       }
     }
     v.group.rotation.y=v.angle;
+    if(!ui.inside) v.group.visible=Math.hypot(v.pos.x-player.pos.x,v.pos.z-player.pos.z)<58;
     animateWalk(v.group.userData,v.walkT,speed01);
     blink(v.group.userData,t,v.seed);
   });
@@ -3095,8 +5398,8 @@ function updateBugs(dt,t){
     if(b.caught) return;
     b.t+=dt;
     const flee=dist2d(player.pos,b.pos)<2.2&&player.speed>3;
-    if(flee){ b.center.x=clamp(b.center.x+(b.pos.x-player.pos.x)*dt*3,-23,23);
-              b.center.z=clamp(b.center.z+(b.pos.z-player.pos.z)*dt*3,-20,16); }
+    if(flee){ b.center.x=clamp(b.center.x+(b.pos.x-player.pos.x)*dt*3,-42,42);
+              b.center.z=clamp(b.center.z+(b.pos.z-player.pos.z)*dt*3,-40,16); }
     const a=b.t*0.55;
     b.pos.x=b.center.x+Math.sin(a*1.3)*2.4+Math.sin(b.t*2.1)*0.4;
     b.pos.z=b.center.z+Math.cos(a)*2.0+Math.cos(b.t*1.7)*0.4;
@@ -3182,6 +5485,18 @@ function updateEnvironment(){
   scene.environmentIntensity=lerp(0.52,0.22,env.night);
   renderer.toneMappingExposure=lerp(1.13,0.99,env.night);
   currentNight=env.night;
+  // 天気の影響（曇り/雨/雪で空と光を落とし、霧を濃くする）
+  const wth=weatherOf();
+  if(wth!=='sunny'){
+    const dim=wth==='cloudy'?0.82:wth==='rain'?0.66:0.78;
+    sun.intensity*=dim; hemi.intensity*=0.92;
+    skyUniforms.top.value.lerp(_c1.set(wth==='snow'?0xcfe0ea:0x8fa5b5),0.55);
+    skyUniforms.mid.value.lerp(_c1.set(wth==='snow'?0xe8f0f4:0xa8b8c2),0.5);
+    scene.fog.color.lerp(_c1.set(wth==='snow'?0xe2ecf2:0x9db2ba),0.55);
+    scene.fog.near=wth==='rain'?34:44; scene.fog.far=wth==='rain'?92:118;
+    cloudMats.forEach(m=>{ m.opacity=0.98; m.color.lerp(_c2.set(0x7e8b96),0.45); });
+    renderer.toneMappingExposure*=0.94;
+  }else{ scene.fog.near=52; scene.fog.far=138; }
   // 時計UI
   const d=new Date(), ph=phaseOf(h);
   const hh=Math.floor(h), mm=S.timeMode==='fixed'?0:d.getMinutes();
@@ -3201,7 +5516,8 @@ function updateEnvironment(){
 const camPos=new THREE.Vector3(0,15,24);
 function updateCamera(dt){
   if(ui.inside){
-    const target=new THREE.Vector3(player.pos.x*0.35,7.4,11.6);
+    const room=currentRoom();
+    const target=new THREE.Vector3(player.pos.x*0.35,7.6,room.d/2+7.8);
     camPos.lerp(target,1-Math.pow(0.001,dt));
     camera.position.copy(camPos);
     camera.lookAt(player.pos.x*0.45,0.7,-1.2);
@@ -3231,9 +5547,26 @@ function loop(now){
   clouds.forEach((c,i)=>{ c.position.x+=dt*(0.35+i*0.02); if(c.position.x>95)c.position.x=-95; });
   fruitTrees.forEach(tree=>{
     if(tree.shakeT>0){ tree.shakeT-=dt;
-      tree.group.rotation.z=Math.sin(t*34)*0.035*clamp(tree.shakeT/0.7,0,1);
+      tree.fruits.forEach(f=>{ f.position.x+=Math.sin(t*34)*0.004; });
+    }
+  });
+  allTrees.forEach(tree=>{
+    if(tree.shakeT>0){ tree.shakeT-=dt;
+      if(tree.choppable) tree.group.rotation.z=Math.sin(t*34)*0.03*clamp(tree.shakeT/0.6,0,1);
       if(tree.shakeT<=0) tree.group.rotation.z=0;
     }
+  });
+  if(window.__campfire&&window.__campfire.userData.flame){
+    const fl=window.__campfire.userData.flame;
+    fl.scale.set(0.42+Math.sin(t*11)*0.05,0.68+Math.sin(t*13+1)*0.1,0.42);
+  }
+  if(ui.inside==='museum') museumFish.forEach(f=>{
+    f.t+=dt;
+    f.group.position.x+=f.dir*dt*0.55;
+    if(f.group.position.x>2.3) f.dir=-1;
+    if(f.group.position.x<-2.3) f.dir=1;
+    f.group.rotation.y=f.dir>0?0:Math.PI;
+    f.group.position.y=f.baseY+Math.sin(f.t*2.2)*0.14;
   });
   pickups.forEach(p=>{
     if(p.sparkle&&!p.taken){
@@ -3246,11 +5579,81 @@ function loop(now){
     fountain.userData.drop.position.y=2.58+Math.sin(t*4.2)*0.1;
     fountain.userData.drop.scale.y=0.3+Math.sin(t*4.2)*0.06;
   }
+  /* フェーズ2の毎フレーム更新 */
+  playerPosUniform.value.copy(player.pos);
+  updateWeatherFx(dt,t);
+  if(window.__boat) window.__boat.position.y=0.1+Math.sin(t*1.4)*0.09;
+  publicWorkGroup.children.forEach(g=>{
+    if(g.userData.blades) g.userData.blades.rotation.z+=dt*0.55;
+  });
+  if(contest.active){
+    updateContestChip();
+    if(performance.now()>=contest.endsAt) finishContest();
+  }
+  // しぐさポーズ
+  if(emoteState.kind){
+    emoteState.t-=dt;
+    const u=player.group.userData;
+    if(emoteState.kind==='dance'){
+      u.armL.rotation.x=Math.sin(t*9)*1.9; u.armR.rotation.x=-Math.sin(t*9)*1.9;
+      u.body.position.y=Math.abs(Math.sin(t*9))*0.22;
+      player.group.rotation.y+=dt*2.4;
+    }else if(emoteState.kind==='sit'){
+      u.body.position.y=-0.55;
+      u.legL.rotation.x=-1.35; u.legR.rotation.x=-1.35;
+      u.armL.rotation.x=0.25; u.armR.rotation.x=0.25;
+    }else if(emoteState.kind==='sleepy'){
+      u.head.rotation.x=0.24+Math.sin(t*1.8)*0.1;
+    }else if(emoteState.kind==='happy'){
+      u.armL.rotation.x=-2.7; u.armR.rotation.x=-2.7;
+      u.body.position.y=Math.abs(Math.sin(t*8))*0.18;
+    }
+    if(emoteState.t<=0){
+      emoteState.kind=null;
+      u.body.position.y=0; u.head.rotation.x=0;
+      setExpression(u,'normal');
+    }
+  }
+  // キャンプ来客の散歩
+  if(guestState.group&&guestState.group.visible&&!ui.inside&&!ISLAND_ON){
+    guestState.walkT+=dt;
+    guestState.wait-=dt;
+    if(guestState.wait<=0&&!guestState.target){
+      guestState.target=new THREE.Vector3(-33+rand(-4,4),0,9+rand(-3.5,3.5));
+    }
+    if(guestState.target){
+      const d=guestState.target.clone().sub(guestState.pos); d.y=0;
+      if(d.length()<0.4){ guestState.target=null; guestState.wait=rand(2,5); }
+      else{
+        guestState.angle=Math.atan2(d.x,d.z);
+        guestState.pos.addScaledVector(d.normalize(),dt*1.25);
+      }
+    }
+    guestState.group.position.set(guestState.pos.x,groundY(guestState.pos.x,guestState.pos.z),guestState.pos.z);
+    guestState.group.rotation.y=guestState.angle;
+    animateWalk(guestState.group.userData,t,guestState.target?0.65:0);
+  }
+  // 静的結合チャンクの距離LOD（0.25秒ごと）
+  if(frameCount%15===0){
+    mergedChunks.forEach(c=>{
+      const d=Math.hypot(player.pos.x-c.x,player.pos.z-c.z);
+      c.mesh.visible=d<54&&!ISLAND_ON;
+      c.mesh.castShadow=d<38;
+    });
+    islandGroup.visible=ISLAND_ON||player.pos.z>16;
+  }
+  // なつまつりの花火（夜）
+  fireworks.update(dt);
+  if(eventOf()?.id==='summer'&&currentNight>0.6&&!ui.inside&&Math.random()<dt*0.45){
+    fireworks.burst(player.pos.x+rand(-18,18),rand(15,21),player.pos.z-rand(10,26),
+      pick([0xff8fab,0xffd166,0x7ec8e3,0xc39bd3]));
+    AudioSys.pop();
+  }
   if(ui.intro){
     updateIntroScene(dt,t);
   }else if(ui.started){
     updatePlayer(dt,t);
-    if(!ui.inside){ updateVillagers(dt,t); updateBugs(dt,t); updatePets(dt,t); }
+    if(!ui.inside){ updateVillagers(dt,t); updateBugs(dt,t); updatePets(dt,t); updateBalloon(dt,t); }
     updateFishing(dt,t);
     updateFalling(dt);
     // アクションボタン更新
@@ -3302,8 +5705,57 @@ requestAnimationFrame(loop);
     pickups.forEach(p=>{ if(p.dig&&S.fossilDug.includes(p.fossilIndex)){ p.taken=true; p.group.visible=false; } });
   }
   if(S.fruitDay!==today){ S.fruitDay=today; }
+  if(S.buriedDay!==today){ S.buriedDug=[]; S.buriedDay=today; }
+  else pickups.forEach(p=>{
+    if(p.buried&&S.buriedDug.includes(p.buriedIndex)){ p.taken=true; p.group.visible=false; }
+  });
+  if(S.choppedDay!==today){ S.chopped=[]; S.choppedDay=today; }
+  else S.chopped.forEach(i=>{
+    const tree=allTrees[i];
+    if(tree){ tree.felled=true; tree.group.visible=false; }
+  });
+  breedFlowers();
   save();
 })();
+/* フェーズ2の日次処理（利息・住民の寄付・手紙配達・おつかい期限・来客） */
+function runDailyPhase2(force=false){
+  const today=todayStr();
+  if(!force&&S.dailyDay===today) return 0;
+  const first=S.dailyDay==='';
+  S.dailyDay=today;
+  let notes=0;
+  if(!first&&S.savings>0){
+    const interest=Math.min(2000,Math.floor(S.savings*0.001));
+    if(interest>0){ S.savings+=interest; notes++; }
+  }
+  // 住民が公共事業に少しずつ寄付する
+  const pending=Object.keys(PUBLIC_WORKS).find(id=>
+    !S.publicWorks.built[id]&&(S.publicWorks.donated[id]||0)>0);
+  if(pending){
+    const amount=200+Math.floor(dateSeed(today+'donate')*600);
+    S.publicWorks.donated[pending]=Math.min(PUBLIC_WORKS[pending].cost,
+      (S.publicWorks.donated[pending]||0)+amount);
+    if(S.publicWorks.donated[pending]>=PUBLIC_WORKS[pending].cost){
+      S.publicWorks.built[pending]=today;
+      buildPublicWork(pending);
+      setTimeout(()=>toast(`住民の寄付で「${PUBLIC_WORKS[pending].name}」が完成した！`,4200),2500);
+    }
+    notes++;
+  }
+  // 3日以上前のおつかいは期限切れ
+  Object.entries(S.quests).forEach(([id,q])=>{
+    if(q.day&&q.day<today&&dateSeed(q.day)<dateSeed(today)){
+      const age=(new Date(today)-new Date(q.day))/86400000;
+      if(age>=3) delete S.quests[id];
+    }
+  });
+  notes+=deliverLetters();
+  refreshGuest();
+  applySeasonWeather();
+  save();
+  return notes;
+}
+runDailyPhase2();
 
 /* ---------- スタート / 導入（本家式の開始構成） ----------
    タイトル → はじめから: 村の全景ムービー → 電車の中で質問
@@ -3353,7 +5805,7 @@ function say(name,lines,pitch=700){
   });
 }
 function choose(options){
-  if(introAborted) return Promise.resolve(-1);
+  if(ui.intro&&introAborted) return Promise.resolve(-1);
   return new Promise(resolve=>{
     const box=$('#choiceBox'); box.innerHTML=''; box.classList.remove('hidden');
     options.forEach((label,i)=>{
@@ -3361,7 +5813,7 @@ function choose(options){
       b.className='choiceBtn'; b.textContent=label;
       b.addEventListener('click',()=>{
         AudioSys.pop(); box.classList.add('hidden'); box.innerHTML='';
-        resolve(introAborted?-1:i);
+        resolve(ui.intro&&introAborted?-1:i);
       });
       box.appendChild(b);
     });
@@ -3441,6 +5893,8 @@ function finishIntro(skipped=false){
   if(S.tentSpot<0){ S.tentSpot=0; }
   if(!S.loan&&!S.introDone) S.loan=10000;
   S.started=true; S.introDone=true; HAS_SAVE=true;
+  if(!S.tools.rod&&!S.tools.net){ S.tools.rod=true; S.tools.net=true; S.tool='rod'; }
+  setTool(S.tool);
   placeTent(S.tentSpot);
   sapling.visible=true;
   updateStationSign(); applyPlayerLook(); save();
@@ -3637,6 +6091,16 @@ function resetSaveForNewGame(){
   const keep={timeMode:S.timeMode,fixedHour:S.fixedHour};
   S={...JSON.parse(JSON.stringify(DEFAULT_SAVE)),...keep};
   HAS_SAVE=false;
+  S.flowers=null;
+  // 花を初期配置に戻す（refreshFlowers前に再生成）
+  S.flowers=[];
+  [[36,8],[38,6],[34,10],[-6.5,11.8],[7.5,12.2],[-13,-1.6],[13,-3.4]].forEach(([bx,bz],bi)=>{
+    for(let i=0;i<6;i++)
+      S.flowers.push({x:+(bx+rand(-1.8,1.8)).toFixed(1),z:+(bz+rand(-0.9,0.9)).toFixed(1),
+        c:(bi+i)%FLOWER_COLORS.length,watered:''});
+  });
+  refreshFlowers(); setTool(null); applyHomeSize();
+  homeGroup.scale.setScalar(1);
   placeTent(-1); sapling.visible=false;
   updateMoney(); refreshPlaced(); updateStationSign();
   player.pos.set(0,0,10); player.angle=Math.PI; player.target=null;
@@ -3661,6 +6125,7 @@ function startGame(){ // つづきから（テスト・撮影用の即時開始�
   $('#hud').classList.remove('hidden');
   AudioSys.init(); AudioSys.door();
   applyPlayerLook(); updateStationSign(); placeTent(S.tentSpot);
+  setTool(S.tool); applyHomeSize();
   sapling.visible=!!S.introDone;
   camPos.set(player.pos.x,12.3,player.pos.z+13.4);
   if(S.introDone) toast(`おかえりなさい、${playerName()}村長！`,2800);
@@ -3686,7 +6151,29 @@ window.__HOSHIZORA__={
   renderInfo(){ return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
     quality:Quality.level,fps:Math.round(Quality.fpsEma),pixelRatio:renderer.getPixelRatio()}; },
   start:startGame,startNewGame,beginIntro,finishIntro,talkTo,openPanel,closePanel,enterHouse,exitHouse,
+  enterInterior,exitInterior,equipTool,shopCounter,townhallCounter,
+  chopTree,waterFlower,plantItem,shootBalloon,spawnBalloon,breedFlowers,
   startFishing,fishingAction,catchBug,shakeTree,digFossil,pickUp,detectAction,
+  allTrees,interiors,homeRoom,groundY,isWater,onBridge,onPier,nearWater,
+  balloon,TOOLS,HOME_COSTS,WORLD,save,villagerAtHome,
+  /* フェーズ2 */
+  ITEMS,SPECIES,CLOTHING,PUBLIC_WORKS,ORDINANCES,ACHIEVEMENTS,GUESTS,
+  seasonOf,weatherOf,applySeasonWeather,sellPrice,dailyShopStock,todayNotice,eventOf,
+  sendLetter,deliverLetters,bankAction,donateWork,doEmote,giveGift,
+  maybeOfferQuest,completeQuestIfPossible,questText,travelIsland,startContest,finishContest,
+  contest,guestState,refreshGuest,talkGuest,runDailyPhase2,refreshMuseumExhibits,
+  checkAchievements,addStat,speciesAvailable,pickFish,fishingPlace,
+  setWeather(mode,override){ S.weatherMode=mode; if(override)S.weatherOverride=override;
+    applySeasonWeather(); spawnBugs(); save(); },
+  setSeason(mode,override){ S.seasonMode=mode; if(override)S.seasonOverride=override;
+    applySeasonWeather(); spawnBugs(); save(); },
+  forceQuest(villagerId,item,type='fetch'){
+    const q={from:villagerId,type,item,to:type==='deliver'?
+      villagers.find(v=>v.id!==villagerId).id:null,
+      reward:Math.max(400,ITEMS[item].price*3),day:todayStr()};
+    S.quests[villagerId]=q; save(); return q;
+  },
+  finishContestNow(){ contest.endsAt=performance.now()-1; },
   setPos(x,z){ player.pos.set(x,0,z); },
   setHour(h){ S.timeMode='fixed'; S.fixedHour=h; spawnBugs(); },
   state(){ return {mode:ui.mode,intro:ui.intro,inside:ui.inside,money:S.money,bag:{...S.bag},
@@ -3694,7 +6181,19 @@ window.__HOSHIZORA__={
     action:currentAction?currentAction.label:null,
     playerName:S.playerName,villageName:S.villageName,gender:S.gender,
     loan:S.loan,tentSpot:S.tentSpot,introDone:S.introDone,birthday:S.birthday||'',
-    placed:S.placed.length,friendship:{...S.friendship},dex:Object.keys(S.dex)}; },
+    placed:S.placed.length,friendship:{...S.friendship},dex:Object.keys(S.dex),
+    tools:{...S.tools},tool:S.tool,houseLevel:S.houseLevel,
+    museum:{...S.museum},flowers:S.flowers?S.flowers.length:0,
+    plantedTrees:S.plantedTrees.length,bgmVol:S.bgmVol,seVol:S.seVol,
+    saveVersion:S.saveVersion,
+    season:seasonOf(),weather:weatherOf(),savings:S.savings,ordinance:S.ordinance,
+    publicWorks:JSON.parse(JSON.stringify(S.publicWorks)),
+    achievements:Object.keys(S.achievements).length,
+    lettersUnread:S.letters.filter(l=>!l.read).length,letters:S.letters.length,
+    islandCoins:S.islandCoins,onIsland:ISLAND_ON,contest:{...contest},
+    quests:JSON.parse(JSON.stringify(S.quests)),clothing:JSON.parse(JSON.stringify(S.clothing)),
+    stats:{...S.stats},dexCount:{...S.dexCount},movedOut:{...S.movedOut},
+    guest:guestState.id,boardPosts:S.boardPosts.length,contestBest:S.contestBest}; },
 };
 (function autoScene(){
   if(params.get('quality')!==null){
@@ -3719,6 +6218,18 @@ window.__HOSHIZORA__={
       player.pos.set(0,0,16.8); player.angle=0;
       const w=nearWater(player.pos.x,player.pos.z); if(w) startFishing(w);
     }
+    if(sceneParam&&sceneParam.startsWith('inside_')) enterInterior(sceneParam.slice(7));
+    if(sceneParam==='museum') enterInterior('museum');
+    if(sceneParam==='shoproom') enterInterior('shop');
+    if(sceneParam==='townhallroom') enterInterior('townhall');
+    if(sceneParam==='tools'){ Object.keys(TOOLS).forEach(id=>S.tools[id]=true); openPanel('tools'); }
+    if(sceneParam==='balloon'){ spawnBalloon(); balloon.pos.set(player.pos.x+3,7,player.pos.z-4);
+      balloon.group.position.copy(balloon.pos); balloon.timer=999; }
+    if(sceneParam==='west'){ player.pos.set(-34,0,10); camPos.set(-34,12.3,23.4); }
+    if(sceneParam==='east'){ player.pos.set(36,0,-2); camPos.set(36,12.3,11.4); }
+    if(sceneParam==='hill'){ player.pos.set(-8,0,-34); camPos.set(-8,14,-20); }
+    if(sceneParam==='camp'){ player.pos.set(-35,0,-11); camPos.set(-35,12.3,2.4); }
+    if(sceneParam==='pier'){ player.pos.set(31,0,20); camPos.set(31,12.3,33); }
     if(sceneParam==='stick'){
       const base=$('#stickBase');
       base.style.left='110px'; base.style.top='620px'; base.classList.remove('hidden');
@@ -3738,14 +6249,17 @@ window.__HOSHIZORA__={
     ok('fishCaught',Object.keys(S.bag).some(id=>ITEMS[id].kind==='fish'));
     const v=villagers[0]; player.pos.set(v.pos.x,0,v.pos.z+1.6);
     talkTo(v); ok('dialogue',ui.mode==='dialogue');
-    advanceDialogue(); advanceDialogue(); advanceDialogue(); advanceDialogue();
+    for(let i=0;i<16&&ui.mode==='dialogue';i++) advanceDialogue();
     ok('dialogueEnd',ui.mode==='play');
     ok('friendship',(S.friendship[v.id]||0)>=1);
     const tree=fruitTrees.find(t=>t.hasFruit);
     player.pos.set(tree.x,0,tree.z+1.6); shakeTree(tree);
     ok('shakeTree',!tree.hasFruit&&fallingFruits.length===3);
-    const pk=pickups.find(p=>p.dig&&!p.taken);
-    if(pk){ player.pos.set(pk.x,0,pk.z+1); digFossil(pk); ok('fossil',(S.bag.fossil||0)>=1); }
+    S.tools.rod=S.tools.net=S.tools.shovel=true; equipTool('shovel');
+    const flush=()=>{ updateToolAnim(0.5); updateToolAnim(0.6); };
+    const pk=pickups.find(p=>p.dig&&!p.buried&&!p.taken);
+    if(pk){ player.pos.set(pk.x,0,pk.z+1); digFossil(pk); flush();
+      ok('fossil',FOSSIL_KINDS.some(id=>(S.bag[id]||0)>=1)); }
     enterHouse(); ok('inside',ui.inside&&interior.visible);
     S.placed.push({id:'chair',x:2,z:-1,rot:0}); refreshPlaced();
     ok('placed',placedGroup.children.length>=1);
@@ -3755,8 +6269,134 @@ window.__HOSHIZORA__={
     const sellBtn=document.querySelector('[data-sell]');
     if(sellBtn){ sellBtn.click(); ok('sell',S.money>before); } else ok('sell',false);
     closePanel();
+    // --- フェーズ1 ---
+    ok('worldExpanded',WORLD.maxX-WORLD.minX>=88&&WORLD.minZ<=-44);
+    ok('bridgeWest',onBridge(-28,-20.5)&&onBridge(31,-20.5)&&onBridge(24,-28));
+    ok('pier',onPier(31,20)&&!isWater(31,20));
+    ok('streamWater',isWater(24,-34)&&isWater(-34,6));
+    ok('hillHeight',groundY(-8,-36)>1.5&&groundY(0,6)===0);
+    ['villager_mochi','villager_ponta','villager_himari','villager_gon','villager_yuki','villager_miso',
+     'shop','townhall','museum'].forEach(id=>{
+      enterInterior(id);
+      ok('enter_'+id,ui.inside===id);
+      exitInterior();
+      ok('exit_'+id,!ui.inside);
+    });
+    // 道具購入・装備
+    S.money+=10000; updateMoney();
+    openPanel('shop');
+    const buyBtn=document.querySelector('[data-buytool="axe"]');
+    if(buyBtn&&!buyBtn.disabled){ buyBtn.click(); ok('buyTool',S.tools.axe&&S.tool==='axe'); }
+    else ok('buyTool',!!S.tools.axe); // 既所持セーブでも通す
+    closePanel();
+    equipTool('rod'); ok('equipRod',S.tool==='rod');
+    // オノで木を切る
+    const ct=allTrees.find(t=>t.choppable&&!t.felled);
+    if(ct){ equipTool('axe'); chopTree(ct); flush(); ok('chop',(ct.hits||0)>=1||ct.felled); }
+    else ok('chop',false);
+    // ジョウロ
+    S.tools.watering=true; equipTool('watering');
+    if(S.flowers.length){ waterFlower(S.flowers[0]); flush(); ok('water',S.flowers[0].watered===todayStr()); }
+    else ok('water',false);
+    // 種を植える
+    player.pos.set(36,0,9);
+    const fc=S.flowers.length; addItem('seed'); plantItem('seed');
+    ok('plantSeed',S.flowers.length===fc+1);
+    // パチンコ風船
+    S.tools.slingshot=true; equipTool('slingshot');
+    spawnBalloon(); balloon.pos.set(player.pos.x+2,7,player.pos.z-2);
+    shootBalloon(); flush(); ok('balloonShoot',balloon.falling===true);
+    // 博物館寄贈
+    addItem('fossil'); openPanel('museum');
+    const donBtn=document.querySelector('[data-donate="fossil"]');
+    if(donBtn){ donBtn.click(); ok('donate',!!S.museum.fossil); } else ok('donate',false);
+    closePanel();
+    // 増築
+    S.loan=0; S.houseLevel=1; S.money+=HOME_COSTS[2];
+    enterInterior('townhall'); townhallCounter();
+    ok('expandHouse',S.houseLevel===2&&homeRoom().w>11);
+    for(let i=0;i<6&&ui.mode==='dialogue';i++) advanceDialogue();
+    exitInterior();
+    // 音量設定
+    S.bgmVol=20; S.seVol=60; AudioSys.applyVolumes();
+    ok('volumes',S.bgmVol===20&&S.seVol===60);
     window.__HOSHIZORA__.setHour(21);
     ok('nightPhase',phaseOf(gameHour()).key==='night');
+    // --- フェーズ2 ---
+    const fishKinds=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='fish');
+    const bugKinds=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='bug');
+    ok('fish20',fishKinds.length>=20);
+    ok('bug20',bugKinds.length>=20);
+    ok('fossil8',FOSSIL_KINDS.length>=8);
+    ok('speciesMeta',fishKinds.every(id=>SPECIES[id])&&bugKinds.every(id=>SPECIES[id]));
+    window.__HOSHIZORA__.setSeason('fixed','winter');
+    window.__HOSHIZORA__.setWeather('fixed','snow');
+    ok('winterSnow',seasonOf()==='winter'&&weatherOf()==='snow');
+    ok('snowBugsFew',bugs.length<=3);
+    window.__HOSHIZORA__.setSeason('fixed','summer');
+    window.__HOSHIZORA__.setWeather('fixed','rain');
+    ok('summerRain',seasonOf()==='summer'&&weatherOf()==='rain');
+    ok('hotSellPrice',sellPrice(dailyShopStock().hot)===ITEMS[dailyShopStock().hot].price*2||
+      S.ordinance==='beauty');
+    ok('dailyStock',dailyShopStock().furniture.length===5&&dailyShopStock().clothing.length===4);
+    // おつかい
+    const qv=villagers[1];
+    window.__HOSHIZORA__.forceQuest(qv.id,'fruit_mikan');
+    addItem('fruit_mikan');
+    const moneyBeforeQ=S.money;
+    const qLines=completeQuestIfPossible(qv);
+    ok('questComplete',!!qLines&&S.money>moneyBeforeQ&&!S.quests[qv.id]);
+    // 手紙
+    sendLetter(villagers[2].id,0);
+    S.sentLetters[S.sentLetters.length-1].day='2000-01-01';
+    const arrived=deliverLetters();
+    ok('letterReply',arrived>=1&&S.letters.length>=1);
+    // 服・髪
+    S.money+=5000; updateMoney(); openPanel('shop');
+    const clothBtn=document.querySelector('[data-buycloth]');
+    if(clothBtn){ clothBtn.click();
+      ok('buyClothing',S.clothing.owned.length>=1&&
+        (!!S.clothing.shirt||!!S.clothing.hat)); }
+    else ok('buyClothing',false);
+    const hairBtn=document.querySelector('[data-hair="long"]');
+    if(hairBtn){ hairBtn.click(); ok('hairStyle',S.clothing.hairStyle==='long'); }
+    else ok('hairStyle',false);
+    closePanel();
+    // 貯金・ローン一部返済
+    const moneyBeforeBank=S.money;
+    bankAction('dep1000');
+    ok('deposit',S.savings>=1000&&S.money===moneyBeforeBank-1000);
+    bankAction('wd1000');
+    ok('withdraw',S.money===moneyBeforeBank);
+    // 条例
+    S.ordinance='beauty'; save();
+    ok('ordinanceBeauty',sellPrice('shell')>=Math.floor(ITEMS.shell.price*1.1));
+    S.ordinance=null; save();
+    // 公共事業
+    S.money+=20000; updateMoney();
+    donateWork('bench2',8000);
+    ok('publicWork',!!S.publicWorks.built.bench2&&
+      publicWorkGroup.children.some(c=>c.userData.workId==='bench2'));
+    // 掲示板
+    openPanel('board');
+    const boardInput=$('#boardInput');
+    if(boardInput){ boardInput.value='テスト投稿'; $('#boardPost').click();
+      ok('boardPost',S.boardPosts.some(p=>p.text==='テスト投稿')); }
+    else ok('boardPost',false);
+    closePanel();
+    // 実績
+    addStat('quest',5);
+    ok('achievement',Object.keys(S.achievements).length>=1);
+    // 図鑑・地図・手紙パネル
+    openPanel('dex'); ok('dexPanel',ui.panelKind==='dex'); closePanel();
+    openPanel('map'); ok('mapPanel',ui.panelKind==='map'&&!!document.querySelector('.mapSvg')); closePanel();
+    openPanel('mail'); ok('mailPanel',ui.panelKind==='mail'); closePanel();
+    openPanel('badges'); ok('badgesPanel',ui.panelKind==='badges'); closePanel();
+    // 島（非同期の往復はQAで実操作、ここでは状態遷移の部品を確認）
+    ok('islandDigSpots',islandDigSpots.length>=6);
+    ok('contestStart',(()=>{ startContest('fish'); contestCount('fish');
+      const good=contest.active&&contest.count===1; contest.active=false; return good; })());
+    ok('saveV3',S.saveVersion===3&&!!S.publicWorks&&!!S.clothing);
     save();
     const raw=localStorage.getItem(SAVE_KEY);
     ok('save',!!raw&&JSON.parse(raw).money===S.money);

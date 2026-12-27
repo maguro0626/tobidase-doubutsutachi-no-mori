@@ -33,13 +33,13 @@ function shade(c, f){ const col = new THREE.Color(c); col.multiplyScalar(f); ret
 function mixHex(a, b, t){ return '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(); }
 
 /* ---------- 地面マップ（村全体を1枚に描く 2048px） ---------- */
-/* ワールド座標 x[-45,45] z[-51.5,43.5] → canvas。北(-z)が上 */
+/* ワールド座標 x[-88,88] z[-87,63] → canvas。北(-z)が上（フェーズ1で村を拡大） */
 export function groundTexture(){
   return canvasTex('ground2048', 2048, 2048, (ctx, W, H) => {
     reseed(987654);
-    const X = x => (x + 45) / 90 * W;
-    const Y = z => (z + 51.5) / 95 * H;
-    const S = W / 90; // px per unit (x)
+    const X = x => (x + 88) / 176 * W;
+    const Y = z => (z + 87) / 150 * H;
+    const S = W / 176; // px per unit (x)
     // 草地ベース: 縦グラデーション＋まだら
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#4da653'); g.addColorStop(0.45, '#5cb85c');
@@ -77,7 +77,24 @@ export function groundTexture(){
     // 川の土手・池のふち（砂色）
     ctx.fillStyle = '#e2cd96';
     ctx.fillRect(0, Y(-23.4), W, Y(-17.6) - Y(-23.4));
-    ctx.beginPath(); ctx.ellipse(X(-17), Y(10), 5.6 * S, 5.6 * S * 95 / 90, 0, 0, 7); ctx.fill();
+    ctx.fillRect(X(20.6), Y(-40), X(27.4) - X(20.6), Y(-17.6) - Y(-40)); // 東の支流
+    ctx.beginPath(); ctx.ellipse(X(-17), Y(10), 5.6 * S, 5.6 * S * 176 / 150, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(X(-34), Y(6), 6.1 * S, 6.1 * S * 176 / 150, 0, 0, 7); ctx.fill(); // 西の池
+    // 北の丘・崖の陰影（高台）
+    const cliffG = ctx.createLinearGradient(0, Y(-46), 0, Y(-29));
+    cliffG.addColorStop(0, 'rgba(46,120,66,0.55)'); cliffG.addColorStop(0.75, 'rgba(90,170,90,0.25)');
+    cliffG.addColorStop(1, 'rgba(90,170,90,0)');
+    ctx.fillStyle = cliffG; ctx.fillRect(X(-46), Y(-46), X(46) - X(-46), Y(-29) - Y(-46));
+    // 東の花畑・果樹園の土、西の森の深緑
+    ctx.fillStyle = 'rgba(122,84,48,0.35)';
+    ctx.beginPath(); ctx.ellipse(X(36), Y(8), 8.5 * S, 5.5 * S, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(30,105,55,0.32)';
+    ctx.beginPath(); ctx.ellipse(X(-36), Y(-6), 10 * S, 13 * S, 0, 0, 7); ctx.fill();
+    for(let i = 0; i < 2600; i++){
+      const fx = X(36) + (srand() - 0.5) * 15 * S, fy = Y(8) + (srand() - 0.5) * 9.5 * S;
+      ctx.fillStyle = spick(['#ff8fab','#ffd166','#ffffff','#ff6b6b','#c39bd3','#7fd4e8']);
+      ctx.beginPath(); ctx.arc(fx, fy, srange(2.4, 4.6), 0, 7); ctx.fill();
+    }
     // 砂浜
     const sg = ctx.createLinearGradient(0, Y(14.6), 0, Y(19.5));
     sg.addColorStop(0, 'rgba(242,221,174,0)'); sg.addColorStop(0.35, '#f2ddae');
@@ -108,11 +125,18 @@ export function groundTexture(){
       }
     }
     path(0, -24, 0, 16.5, 3.4);          // 本通り
-    path(-19, -7, 19, -7, 3.0);          // 横道 北
-    path(-19, 4, 19, 4, 2.8);            // 横道 南
+    path(-42, -7, 42, -7, 3.0);          // 横道 北（東西の新区画へ）
+    path(-42, 4, 42, 4, 2.8);            // 横道 南
     path(-6.5, 10.6, -6.5, 13.5, 2.0);   // 自宅前
     path(7.5, 11, 7.5, 13.5, 2.2);       // 店前
     path(-17, 4, -17, 5.6, 1.8);         // 池へ
+    path(-28, -18, -28, 15, 2.6);        // 西の森通り
+    path(31, -18, 31, 15, 2.6);          // 東の通り
+    path(-28, 12.5, -40, 12.5, 2.2);     // キャンプ場へ
+    path(31, -4, 36, -4, 2.2);           // 博物館前
+    path(0, -24, 0, -38, 2.6);           // 北の丘へ（駅の先）
+    path(0, -34, 20, -34, 2.2);          // 滝の展望へ
+    path(-28, -7, -34, -7, 2.0);         // 西の池へ
     // 広場（石畳）
     const pcx = X(0), pcy = Y(2), pr = 5.6 * S;
     ctx.beginPath(); ctx.arc(pcx, pcy, pr + 10, 0, 7); ctx.fillStyle = '#b99a68'; ctx.fill();
@@ -748,6 +772,23 @@ const P = {
   sofa: '<path d="M6 11V7.4A2.4 2.4 0 0 1 8.4 5h7.2A2.4 2.4 0 0 1 18 7.4V11h1a2.6 2.6 0 0 1 2.6 2.6V18h-2.2v1.8h-2.4V18H7v1.8H4.6V18H2.4v-4.4A2.6 2.6 0 0 1 5 11Z" opacity=".55"/><path d="M6 13.6h12v2.6H6Z"/>',
   music: '<path d="M9.5 18.4V6.2L19 4v11.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.8" cy="18.4" r="2.9"/><circle cx="16.3" cy="15.6" r="2.9"/>',
   quality: '<path d="M4 19.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5.4" y="13" width="3.2" height="5" rx="1" opacity=".45"/><rect x="10.4" y="9.4" width="3.2" height="8.6" rx="1" opacity=".7"/><rect x="15.4" y="5.4" width="3.2" height="12.6" rx="1"/>',
+  axe: '<path d="M13.5 3.2c3.8.4 6.6 2.8 7.6 6.4-2.9 1.5-6 1.4-8.7-.3l1.1-6.1Z" opacity=".85"/><path d="M12.8 5.4 5.2 20a1.7 1.7 0 0 1-3-1.6L9.8 3.8a1.7 1.7 0 0 1 3 1.6Z"/>',
+  watering: '<path d="M9 8.5h8.5a2 2 0 0 1 2 2v7a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 8.5 17.5v-7A2 2 0 0 1 9 8.5Z" opacity=".5"/><path d="M8.8 10.2 3.6 6.4a1.4 1.4 0 0 1 1.6-2.3l4.6 3.2ZM12 8.5V6a2.4 2.4 0 0 1 4.8 0v2.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4.4 8.8c-.8 1.2-1 2-.4 2.8M7 9.4c-.6 1-.7 1.8-.2 2.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".8"/>',
+  slingshot: '<path d="M7 3.5v6.2c0 2 1.6 3.4 3.6 3.8l-.8 6.2a1.8 1.8 0 0 0 3.6.6l1-6.8c2-.4 3.6-1.8 3.6-3.8V3.5h-3v5.6c0 .8-.6 1.4-1.4 1.4h-2.2c-.8 0-1.4-.6-1.4-1.4V3.5Z"/><path d="M7 4.6 12.4 9M18 4.6 12.4 9" stroke="currentColor" stroke-width="1.6" opacity=".65"/>',
+  rod: '<path d="M4.5 19.5 17.8 3.6a1.4 1.4 0 0 1 2.2 1.7L8.6 19.2a2.2 2.2 0 0 1-4.1.3Z" opacity=".85"/><path d="M19.6 4.4c.4 4.4-.4 8.2-2.6 11.4" stroke="currentColor" stroke-width="1.4" fill="none" opacity=".7"/><circle cx="16.4" cy="17.4" r="1.9"/><circle cx="16.4" cy="17.4" r="0.8" fill="#fff"/>',
+  museum: '<path d="m12 3 9 5.2H3Z"/><path d="M5 10.4h2.6V18H5zM10.7 10.4h2.6V18h-2.6zM16.4 10.4H19V18h-2.6z" opacity=".55"/><path d="M3.4 19.6h17.2v1.9H3.4Z"/>',
+  tool: '<path d="M14.6 3.4a4.6 4.6 0 0 0-4.4 6L3.8 15.8a2.5 2.5 0 1 0 3.5 3.5l6.4-6.4a4.6 4.6 0 0 0 6-4.4l-3.2 3.2-2.8-.7-.7-2.8Z"/>',
+  wood: '<path d="M4.5 15.5c-1.6-1.6-1.6-4.2 0-5.8L15 4.2c1.6-1.6 4.2-1.6 5.8 0s1.6 4.2 0 5.8L10.3 20.5c-1.6 1.6-4.2 1.6-5.8 0Z" opacity=".45"/><circle cx="7.4" cy="16.6" r="2.5"/><circle cx="7.4" cy="16.6" r="1.1" fill="#fff" opacity=".8"/>',
+  seed: '<path d="M12 21v-7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13.5C12 9.6 9.4 6.8 5.6 6.2c.2 4 2.6 6.9 6.4 7.3Zm0 0c0-4.4 2.6-7.4 6.8-8-.1 4.4-2.6 7.4-6.8 8Z"/>',
+  gift: '<rect x="4" y="9.5" width="16" height="11" rx="1.6" opacity=".5"/><path d="M3.4 6.2h17.2v3.6H3.4ZM10.8 6.2h2.4v14.3h-2.4Z"/><path d="M12 6.2C10 6.2 7.8 5 7.8 3.4c0-1.2 1-2 2.2-1.7 1.5.4 2 2.4 2 4.5Zm0 0c2 0 4.2-1.2 4.2-2.8 0-1.2-1-2-2.2-1.7-1.5.4-2 2.4-2 4.5Z"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.2" opacity=".4"/><path d="m4 7.5 8 6 8-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  map: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6Z" opacity=".4"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2.2"/>',
+  shirt: '<path d="M9 4.5 3.5 8l2.3 3.4L8 10v9.5h8V10l2.2 1.4L20.5 8 15 4.5a3.2 3.2 0 0 1-6 0Z" opacity=".75"/>',
+  hat: '<path d="M5 16.5a7 7 0 0 1 14 0Z" opacity=".7"/><path d="M2.5 16.5h19a1.8 1.8 0 0 1 0 3.6h-19a1.8 1.8 0 0 1 0-3.6Z"/>',
+  boat: '<path d="M4 15h16l-2.2 4.6a2 2 0 0 1-1.8 1.1H8A2 2 0 0 1 6.2 19.6Z"/><path d="M12 3v12M12 4l6 7h-6M12 7 7.5 12H12" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" opacity=".8"/>',
+  medal: '<circle cx="12" cy="14.5" r="5.6" opacity=".75"/><path d="m12 11.2 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3Z" fill="#fff"/><path d="M8.5 9.6 6 3.5h4.2L12 8l1.8-4.5H18L15.5 9.6" opacity=".5"/>',
+  rain: '<path d="M7 15a4.6 4.6 0 0 1 .8-9.1A5.6 5.6 0 0 1 18.6 8 4 4 0 0 1 17.5 15Z" opacity=".55"/><path d="M8 18l-1 2.6M12.5 18l-1 2.6M17 18l-1 2.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2"/>',
 };
 export function iconSvg(name, cls = ''){
   const body = P[name] || P.sparkle;
@@ -762,13 +803,17 @@ const ITEM_ICON = {
   fossil:'bone', shell:'shell', flower:'flower', kinoko:'mushroom',
   chair:'chair', table:'table', lamp:'lamp', plant:'plant', rug:'rug',
   shelf:'shelf', bed:'bed', tv:'tv',
+  sofa:'sofa', piano:'music', aquarium:'fish', fireplace:'sparkle',
+  wood:'wood', moneybag:'coin', seed:'seed', sapling:'seed',
 };
 const ITEM_TINT = {
   fish:'#3a9fd0', bug:'#9b7ec8', fruit:'#f28c28', fossil:'#a98a5f',
-  shell:'#f2a7bb', flower:'#ff8fab', food:'#e56b6f',
+  shell:'#f2a7bb', flower:'#ff8fab', food:'#e56b6f', material:'#a9743f',
+  treasure:'#ffb84d', seed:'#5da85f',
 };
 export function itemIconSvg(id, kind){
-  const name = ITEM_ICON[id] || 'sparkle';
+  const byKind = { fish:'fish', bug:'butterfly', fruit:'fruit', fossil:'bone' };
+  const name = ITEM_ICON[id] || byKind[kind] || 'sparkle';
   const tint = ITEM_TINT[kind] || '#5da85f';
   return `<span class="icBadge" style="--tint:${tint}">${iconSvg(name)}</span>`;
 }

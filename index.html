@@ -50,8 +50,11 @@ if ('serviceWorker' in navigator) {
   <div id="sideBtns">
     <button id="btnBag" class="roundBtn" aria-label="もちもの" data-icon="bag"></button>
     <button id="btnDex" class="roundBtn" aria-label="ずかん" data-icon="book"></button>
+    <button id="btnMap" class="roundBtn" aria-label="ちず" data-icon="map"></button>
+    <button id="btnMail" class="roundBtn" aria-label="てがみ"><span data-icon="mail"></span><span id="mailBadge" class="hidden"></span></button>
     <button id="btnSettings" class="roundBtn" aria-label="せってい" data-icon="gear"></button>
   </div>
+  <button id="btnTool" aria-label="どうぐ"><span id="toolIcon" data-icon="tool"></span><span id="toolLabel">どうぐ</span></button>
   <button id="btnAction"><span id="actionIcon" data-icon="hand"></span><span id="actionLabel">しらべる</span></button>
   <div id="stickBase" class="hidden"><div id="stickKnob"></div></div>
   <div id="tapMarker" class="hidden"></div>
@@ -94,7 +97,7 @@ if ('serviceWorker' in navigator) {
       <div id="saveInfo" class="hidden"></div>
     </div>
     <div id="titleNote">タッチした場所にスティックが出るよ。<br>タップした場所へ歩くこともできる。</div>
-    <div id="titleCredit">非商用オリジナル作品 / three.js (MIT) / ペット: Kenney Cube Pets (CC0) / フォント: Mochiy Pop One・Zen Maru Gothic・Kiwi Maru (OFL)</div>
+    <div id="titleCredit">非商用オリジナル作品 / three.js (MIT) / ペット: Kenney Cube Pets (CC0) / フォント: Mochiy Pop One・Zen Maru Gothic・Kiwi Maru (OFL) / BGM: cynicmusic・Joth・Geomancer・Kistol (OpenGameArt, CC0)</div>
   </div>
 </div>
 
