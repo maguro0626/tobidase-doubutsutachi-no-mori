@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>どうぶつ語ボイス収録ツール</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;background:#fdf6e9;color:#4a3b2a;
+ margin:0;padding:20px 16px 40px;text-align:center}
+h1{font-size:24px;margin:4px 0 2px}
+#mora{font-size:104px;font-weight:900;line-height:1.25;color:#2e7d3c;min-height:130px}
+#progress{font-size:15px;color:#8a6a44;margin:2px 0 14px;font-weight:700}
+button{font-family:inherit;font-size:19px;font-weight:700;border:none;border-radius:999px;padding:16px 28px;
+ margin:6px;background:#4fae52;color:#fff;box-shadow:0 5px 0 #2e7d3c;cursor:pointer;min-height:56px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d3c}
+button.sub{background:#fff;color:#4a3b2a;box-shadow:0 5px 0 #d8c8a8}
+button:disabled{opacity:.4}
+#recBtn.recording{background:#e05a4e;box-shadow:0 5px 0 #a83a30}
+#status{max-width:540px;margin:16px auto 4px;padding:14px 18px;border-radius:18px;
+ background:#fff;border:3px solid #eadfc6;font-size:16px;font-weight:700;line-height:1.65;
+ white-space:pre-wrap;text-align:left;min-height:58px}
+#status.ok{border-color:#8fd08a;background:#f2fbf0}
+#status.err{border-color:#e56b6f;background:#fff2f2;color:#8a2f33}
+#status.wait{border-color:#ffb84d;background:#fff8ec}
+.card{max-width:540px;margin:18px auto;background:#fff;border:3px solid #eadfc6;
+ border-radius:22px;padding:16px 18px;text-align:left}
+.card h2{font-size:18px;margin:0 0 8px;color:#2e7d3c}
+.card p{font-size:14.5px;line-height:1.75;margin:6px 0}
+select,input[type=file]{font-family:inherit;font-size:16px;width:100%;margin:8px 0;padding:12px;
+ border:2.5px solid #d8c8a8;border-radius:14px;background:#fffaf0;color:#4a3b2a}
+.note{max-width:540px;margin:16px auto;font-size:14px;line-height:1.8;text-align:left}
+</style></head><body>
+<h1>どうぶつ語ボイス収録</h1>
+<div id="mora">あ</div>
+<div id="progress"></div>
+<div>
+ <button id="recBtn">● 録音する</button>
+ <button id="playBtn" class="sub" disabled>▶ 聞く</button>
+ <button id="nextBtn" class="sub">次へ →</button>
+</div>
+<div>
+ <button id="prevBtn" class="sub">← 前へ</button>
+ <button id="zipBtn" class="sub" disabled>zipを書き出す</button>
+</div>
+<div id="status">準備OK。「録音する」を押して、画面の音を短く読み上げてね。</div>
+
+<div class="card">
+ <h2>マイクが使えないとき（代替経路）</h2>
+ <p>iPhoneのボイスメモ等で録った音声ファイルをここから取り込めるよ。
+ 1音だけのファイルでも、「あ・い・う・え・お」みたいに行ごとに続けて録ったファイルでもOK（無音のところで自動分割する）。</p>
+ <label>取り込み先
+  <select id="uploadMode">
+   <option value="current">今表示している音から順に割り当てる</option>
+   <option value="filename">ファイル名で判定する（a.wav / ka.m4a 等）</option>
+  </select>
+ </label>
+ <label>音声ファイルを選ぶ（複数可）
+  <input type="file" id="uploadInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac" multiple>
+ </label>
+ <p>行ごとに録るときは、まず「次へ／前へ」でその行の最初の音に合わせてから取り込んでね。
+ 取り込みがうまくいかないときは、<b>録音ファイルをこのチャットにそのまま送ってくれたら、こちらで1音ずつに切って組み込む</b>よ。</p>
+</div>
+
+<p class="note">画面の音を「かっ」と短くはっきり読み上げてください。伸ばさないのがコツです。
+全部（112音）終わったらzipを書き出して、あちしに送ってください。
+途中でも録れた分だけでzipを書き出せます。マイクは口から20〜30cm、静かな部屋で。</p>
+
+<script>
+'use strict';
+/* 単一ファイルで完結（外部importなし）。開いただけでボタンが必ず反応する。 */
+var VOICE_MORAE = [
+  'あ','い','う','え','お',
+  'か','き','く','け','こ','さ','し','す','せ','そ',
+  'た','ち','つ','て','と','な','に','ぬ','ね','の',
+  'は','ひ','ふ','へ','ほ','ま','み','む','め','も',
+  'や','ゆ','よ','ら','り','る','れ','ろ','わ','を','ん',
+  'が','ぎ','ぐ','げ','ご','ざ','じ','ず','ぜ','ぞ',
+  'だ','ぢ','づ','で','ど','ば','び','ぶ','べ','ぼ',
+  'ぱ','ぴ','ぷ','ぺ','ぽ',
+  'きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ',
+  'にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ',
+  'りゃ','りゅ','りょ','ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ',
+  'ぢゃ','ぢゅ','ぢょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ',
+  'ぁ','ぃ','ぅ','ぇ','ぉ'
+];
+var MORA_FILE = {};
+(function buildFileMap(){
+  var rows = [
+    'a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to',
+    'na ni nu ne no','ha hi fu he ho','ma mi mu me mo','ya yu yo',
+    'ra ri ru re ro','wa wo n',
+    'ga gi gu ge go','za ji zu ze zo','da ji2 zu2 de do',
+    'ba bi bu be bo','pa pi pu pe po',
+    'kya kyu kyo','sha shu sho','cha chu cho','nya nyu nyo',
+    'hya hyu hyo','mya myu myo','rya ryu ryo','gya gyu gyo',
+    'ja ju jo','ja2 ju2 jo2','bya byu byo','pya pyu pyo',
+    'xa xi xu xe xo'
+  ];
+  var names = rows.join(' ').split(' ');
+  VOICE_MORAE.forEach(function(m,i){ MORA_FILE[m] = names[i] + '.wav'; });
+})();
+
+var idx = 0, stream = null, recorder = null, chunks = [], ctx = null, recTimer = null;
+var recorded = {}; // mora -> {buffer:AudioBuffer, wav:ArrayBuffer}
+function $(s){ return document.querySelector(s); }
+function setStatus(msg, kind){
+  var el = $('#status');
+  el.textContent = msg;
+  el.className = kind || '';
+}
+function refresh(){
+  $('#mora').textContent = VOICE_MORAE[idx];
+  $('#progress').textContent =
+    (idx+1) + ' / ' + VOICE_MORAE.length + ' 音目　録音済み ' + Object.keys(recorded).length + ' 音';
+  $('#playBtn').disabled = !recorded[VOICE_MORAE[idx]];
+  $('#nextBtn').disabled = idx >= VOICE_MORAE.length - 1;
+  $('#zipBtn').disabled = Object.keys(recorded).length === 0;
+}
+function ensureCtx(){
+  if(!ctx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) throw new Error('このブラウザは音声再生（Web Audio）に対応していないみたい。');
+    ctx = new AC();
+  }
+  return ctx;
+}
+function micErrorMessage(err){
+  var name = err && err.name ? err.name : '';
+  if(!window.isSecureContext || location.protocol === 'file:'){
+    return 'マイクが使えない環境みたい。ブラウザの仕様で、マイク録音はHTTPSのページでしか許可されないんだ。\n' +
+      '代替経路: 下の「音声ファイルを取り込む」から、ボイスメモ等で録ったファイルを取り込んでね。' +
+      'それも難しければ、録音ファイルをチャットに送ってくれたら、こちらで1音ずつに切るよ。';
+  }
+  if(name === 'NotAllowedError' || name === 'PermissionDeniedError'){
+    return 'マイクの許可が下りなかったみたい。\n' +
+      'iPhoneの場合: 設定 → Safari → マイク を「確認」か「許可」にして、このページを開き直してね。' +
+      'アドレスバーの「ぁあ」→ Webサイトの設定 → マイク でも変更できるよ。\n' +
+      '許可が難しいときは、下のファイル取り込みか、録音をチャットに送る方法でも大丈夫。';
+  }
+  if(name === 'NotFoundError' || name === 'DevicesNotFoundError'){
+    return 'マイクが見つからなかったみたい。イヤホンのマイク等が接続されているか確認してね。\n' +
+      '代替経路: 下のファイル取り込みか、録音をチャットに送る方法でも大丈夫。';
+  }
+  if(name === 'NotReadableError' || name === 'TrackStartError'){
+    return 'マイクが他のアプリで使用中かもしれない。他の録音・通話アプリを閉じて、もう一度押してね。';
+  }
+  return '録音を開始できなかった（' + (name || (err && err.message) || '不明なエラー') + '）。\n' +
+    '代替経路: 下のファイル取り込みか、録音をチャットに送る方法でも大丈夫だよ。';
+}
+
+async function ensureStream(){
+  if(stream && stream.active) return stream;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    var e = new Error('getUserMedia unsupported'); e.name = 'NotSupportedError';
+    throw e;
+  }
+  stream = await navigator.mediaDevices.getUserMedia({audio:{
+    echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  return stream;
+}
+
+$('#recBtn').addEventListener('click', async function(){
+  var btn = $('#recBtn');
+  try{
+    if(recorder && recorder.state === 'recording'){
+      setStatus('録音を止めているよ…', 'wait');
+      recorder.stop();
+      return;
+    }
+    // 押した瞬間に必ず反応を表示する（無反応にしない）
+    setStatus('マイクの許可を待っているよ…\n許可のポップアップが出たら「許可」を押してね。', 'wait');
+    btn.textContent = '…準備中';
+    ensureCtx();
+    await ctx.resume();
+    var s = await ensureStream();
+    if(typeof MediaRecorder === 'undefined'){
+      throw new Error('このブラウザは録音（MediaRecorder）に対応していないみたい。ファイル取り込みを使ってね。');
+    }
+    var mime = '';
+    var candidates = ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus',''];
+    for(var i=0;i<candidates.length;i++){
+      if(!candidates[i] || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i]))){
+        mime = candidates[i]; break;
+      }
+    }
+    recorder = mime ? new MediaRecorder(s, {mimeType:mime}) : new MediaRecorder(s);
+    chunks = [];
+    recorder.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    recorder.onerror = function(ev){
+      clearTimeout(recTimer);
+      btn.textContent = '● 録音する'; btn.classList.remove('recording');
+      setStatus(micErrorMessage(ev && ev.error), 'err');
+    };
+    recorder.onstop = async function(){
+      clearTimeout(recTimer);
+      btn.textContent = '● 録音する'; btn.classList.remove('recording');
+      try{
+        setStatus('録音を処理しているよ…', 'wait');
+        var blob = new Blob(chunks, {type: recorder.mimeType || mime || 'audio/mp4'});
+        if(!blob.size) throw new Error('録音データが空だった。もう一度、声を出してから止めてね。');
+        var raw = await ctx.decodeAudioData(await blob.arrayBuffer());
+        var trimmed = trimSilence(raw);
+        var mora = VOICE_MORAE[idx];
+        recorded[mora] = {buffer: trimmed, wav: encodeWav(trimmed)};
+        setStatus('「' + mora + '」を録音できたよ！（' + trimmed.duration.toFixed(2) + '秒）' +
+          (idx < VOICE_MORAE.length - 1 ? '\n次の音に進むね。' : '\n全部録れたらzipを書き出してね。'), 'ok');
+        refresh();
+        if(idx < VOICE_MORAE.length - 1){ idx++; refresh(); }
+      }catch(err){
+        setStatus('録音の処理で失敗した（' + (err && err.message || err) + '）。\n' +
+          'もう一度録るか、下のファイル取り込みを使ってね。', 'err');
+      }
+    };
+    recorder.start();
+    btn.textContent = '■ 止める'; btn.classList.add('recording');
+    setStatus('録音中…「' + VOICE_MORAE[idx] + '」と短くはっきり言って、「止める」を押してね。（2.5秒で自動停止）', 'wait');
+    recTimer = setTimeout(function(){
+      if(recorder && recorder.state === 'recording') recorder.stop();
+    }, 2500);
+  }catch(err){
+    btn.textContent = '● 録音する'; btn.classList.remove('recording');
+    setStatus(micErrorMessage(err), 'err');
+  }
+});
+
+$('#playBtn').addEventListener('click', async function(){
+  try{
+    var r = recorded[VOICE_MORAE[idx]];
+    if(!r){ setStatus('この音はまだ録音されていないよ。', 'err'); return; }
+    ensureCtx(); await ctx.resume();
+    var src = ctx.createBufferSource(); src.buffer = r.buffer;
+    src.connect(ctx.destination); src.start();
+    setStatus('「' + VOICE_MORAE[idx] + '」を再生中。', 'ok');
+  }catch(err){
+    setStatus('再生できなかった（' + (err && err.message || err) + '）。', 'err');
+  }
+});
+$('#nextBtn').addEventListener('click', function(){
+  if(idx < VOICE_MORAE.length - 1) idx++;
+  refresh();
+  setStatus('「' + VOICE_MORAE[idx] + '」の番だよ。', '');
+});
+$('#prevBtn').addEventListener('click', function(){
+  if(idx > 0) idx--;
+  refresh();
+  setStatus('「' + VOICE_MORAE[idx] + '」の番だよ。', '');
+});
+
+/* ---------- ファイル取り込み（代替経路） ---------- */
+function splitBySilence(buf){
+  // 無音区間で分割して、各セグメントをAudioBufferで返す
+  var d = buf.getChannelData(0), sr = buf.sampleRate;
+  var peak = 0;
+  for(var i=0;i<d.length;i++) peak = Math.max(peak, Math.abs(d[i]));
+  if(peak === 0) return [];
+  var th = peak * 0.06;
+  var minGap = Math.floor(sr * 0.18);   // 0.18秒以上の無音で区切る
+  var minLen = Math.floor(sr * 0.04);   // 40ms未満はノイズとして捨てる
+  var segs = [], start = -1, gap = 0;
+  for(var j=0;j<d.length;j++){
+    if(Math.abs(d[j]) >= th){
+      if(start < 0) start = j;
+      gap = 0;
+    }else if(start >= 0){
+      gap++;
+      if(gap >= minGap){
+        segs.push([start, j - gap]);
+        start = -1; gap = 0;
+      }
+    }
+  }
+  if(start >= 0) segs.push([start, d.length]);
+  return segs.filter(function(sg){ return sg[1] - sg[0] >= minLen; }).map(function(sg){
+    var a = Math.max(0, sg[0] - Math.floor(sr * 0.02));
+    var b = Math.min(d.length, sg[1] + Math.floor(sr * 0.05));
+    var out = ctx.createBuffer(1, Math.max(1, b - a), sr);
+    out.copyToChannel(d.slice(a, b), 0);
+    return out;
+  });
+}
+$('#uploadInput').addEventListener('change', async function(ev){
+  var files = Array.prototype.slice.call(ev.target.files || []);
+  if(!files.length) return;
+  try{
+    ensureCtx(); await ctx.resume();
+    setStatus(files.length + '個のファイルを取り込んでいるよ…', 'wait');
+    var mode = $('#uploadMode').value;
+    var fileToMora = {};
+    Object.keys(MORA_FILE).forEach(function(m){
+      fileToMora[MORA_FILE[m].replace(/\.wav$/, '')] = m;
+    });
+    var assigned = [];
+    for(var f=0; f<files.length; f++){
+      var file = files[f];
+      var buf;
+      try{
+        buf = await ctx.decodeAudioData(await file.arrayBuffer());
+      }catch(e){
+        setStatus('「' + file.name + '」を読み込めなかった。この形式はブラウザで再生できないみたい。\n' +
+          'そのファイルはチャットに送ってくれたら、こちらで変換して切るよ。', 'err');
+        continue;
+      }
+      var segs = splitBySilence(buf);
+      if(!segs.length) segs = [trimSilence(buf)];
+      if(mode === 'filename'){
+        var base = file.name.replace(/\.[^.]+$/, '').toLowerCase();
+        var mora = fileToMora[base];
+        if(!mora){
+          setStatus('「' + file.name + '」はファイル名から音を判定できなかった（a.wav / ka.m4a のような名前にしてね）。', 'err');
+          continue;
+        }
+        recorded[mora] = {buffer: segs[0], wav: encodeWav(segs[0])};
+        assigned.push(mora);
+      }else{
+        for(var s2=0; s2<segs.length && idx < VOICE_MORAE.length; s2++){
+          var m2 = VOICE_MORAE[idx];
+          recorded[m2] = {buffer: segs[s2], wav: encodeWav(segs[s2])};
+          assigned.push(m2);
+          if(idx < VOICE_MORAE.length - 1) idx++;
+        }
+      }
+    }
+    refresh();
+    if(assigned.length){
+      setStatus(assigned.length + '音を取り込んだよ（' + assigned.join('・') + '）。\n' +
+        '録音済みは合計 ' + Object.keys(recorded).length + ' 音。zipを書き出せるよ。', 'ok');
+    }
+  }catch(err){
+    setStatus('取り込みで失敗した（' + (err && err.message || err) + '）。\n' +
+      '録音ファイルをチャットに送ってくれたら、こちらで1音ずつに切るよ。', 'err');
+  }
+  ev.target.value = '';
+});
+
+function trimSilence(buf){
+  var d = buf.getChannelData(0);
+  var peak = 0;
+  for(var i=0;i<d.length;i++) peak = Math.max(peak, Math.abs(d[i]));
+  var th = peak * 0.08;
+  var a = 0, b = d.length - 1;
+  while(a < b && Math.abs(d[a]) < th) a++;
+  while(b > a && Math.abs(d[b]) < th) b--;
+  a = Math.max(0, a - Math.floor(buf.sampleRate * 0.02));
+  b = Math.min(d.length, b + Math.floor(buf.sampleRate * 0.05));
+  var out = ctx.createBuffer(1, Math.max(1, b - a), buf.sampleRate);
+  out.copyToChannel(d.slice(a, b), 0);
+  return out;
+}
+function encodeWav(buf){
+  var d = buf.getChannelData(0), sr = buf.sampleRate;
+  var ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab);
+  function wstr(o,s){ for(var i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); }
+  wstr(0,'RIFF'); v.setUint32(4, 36 + d.length*2, true); wstr(8,'WAVEfmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true);
+  v.setUint16(34,16,true); wstr(36,'data'); v.setUint32(40,d.length*2,true);
+  for(var i=0;i<d.length;i++){
+    v.setInt16(44+i*2, Math.max(-1,Math.min(1,d[i]))*32767, true);
+  }
+  return ab;
+}
+// 無圧縮zip（store方式）を自前で書く
+var CRC_TABLE = (function(){ var t=[]; for(var n=0;n<256;n++){ var c=n;
+  for(var k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ var c=0xFFFFFFFF;
+  for(var i=0;i<u8.length;i++) c = CRC_TABLE[(c^u8[i])&0xFF] ^ (c>>>8);
+  return (c^0xFFFFFFFF)>>>0; }
+function makeZip(files){
+  var enc = new TextEncoder(), offset = 0, parts = [], central = [];
+  files.forEach(function(f){
+    var name = enc.encode(f.name), crc = crc32(f.data);
+    var head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true); head.setUint16(4,20,true);
+    head.setUint32(14,crc,true); head.setUint32(18,f.data.length,true);
+    head.setUint32(22,f.data.length,true); head.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(head.buffer), name, f.data);
+    var cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true);
+    cen.setUint32(16,crc,true); cen.setUint32(20,f.data.length,true);
+    cen.setUint32(24,f.data.length,true); cen.setUint16(28,name.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + f.data.length;
+  });
+  var cenSize = central.reduce(function(s,p){ return s+p.length; },0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true);
+  end.setUint16(10,files.length,true); end.setUint32(12,cenSize,true);
+  end.setUint32(16,offset,true);
+  return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), {type:'application/zip'});
+}
+$('#zipBtn').addEventListener('click', function(){
+  try{
+    var files = [], manifest = {files:{}};
+    Object.keys(recorded).forEach(function(mora){
+      files.push({name: MORA_FILE[mora], data: new Uint8Array(recorded[mora].wav)});
+      manifest.files[mora] = MORA_FILE[mora];
+    });
+    if(!files.length){ setStatus('まだ録音が無いよ。先に1音録ってね。', 'err'); return; }
+    files.push({name:'manifest.json',
+      data: new TextEncoder().encode(JSON.stringify(manifest, null, 1))});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(makeZip(files));
+    a.download = 'voice-bank.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setStatus('zipを書き出したよ（' + files.length + 'ファイル）。そのzipをチャットに送ってね。', 'ok');
+  }catch(err){
+    setStatus('zipの書き出しで失敗した（' + (err && err.message || err) + '）。', 'err');
+  }
+});
+
+// 開いた時点の環境チェック（無反応の予防）
+(function init(){
+  refresh();
+  if(!window.isSecureContext || location.protocol === 'file:'){
+    setStatus('この開き方ではマイク録音がブラウザに許可されないみたい（HTTPSのページでしか録音できない仕様）。\n' +
+      '代替経路: 下の「音声ファイルを取り込む」からボイスメモ等の録音を取り込むか、録音ファイルをチャットに送ってね。こちらで1音ずつに切るよ。', 'err');
+  }else if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus('このブラウザではマイク録音が使えないみたい。\n' +
+      '代替経路: 下のファイル取り込みか、録音をチャットに送る方法を使ってね。', 'err');
+  }else{
+    setStatus('準備OK。「録音する」を押して、画面の音を短く読み上げてね。', 'ok');
+  }
+})();
+</script></body></html>

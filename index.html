@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5da85f">
+<title>とびだせ どうぶつたちの森</title>
+<meta name="description" content="海辺の丘の小さな村で、のんびり暮らすオリジナル3Dライフシム（非商用）">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="どうぶつたちの森">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>
+// バイナリアセットは base64 分割配布のため Service Worker で復元する（sw.js）。
+// 初回訪問で SW が制御を始めたら一度だけ再読み込みして全アセット取得を SW 経由にする。
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    if (!navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    }
+  }).catch(() => {});
+}
+</script>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="clockChip" class="chip">
+    <div id="clockDate">--月--日</div>
+    <div id="clockTime">--:--</div>
+    <div id="clockPhase"></div>
+  </div>
+  <div id="moneyChip" class="chip"><span class="coinDot"></span><span id="moneyVal">0</span></div>
+  <div id="placeChip" class="chip hidden"></div>
+  <div id="hintBar" class="hidden"></div>
+
+  <div id="sideBtns">
+    <button id="btnBag" class="roundBtn" aria-label="もちもの" data-icon="bag"></button>
+    <button id="btnDex" class="roundBtn" aria-label="ずかん" data-icon="book"></button>
+    <button id="btnSettings" class="roundBtn" aria-label="せってい" data-icon="gear"></button>
+  </div>
+  <button id="btnAction"><span id="actionIcon" data-icon="hand"></span><span id="actionLabel">しらべる</span></button>
+  <div id="stickBase" class="hidden"><div id="stickKnob"></div></div>
+  <div id="tapMarker" class="hidden"></div>
+</div>
+
+<!-- 会話 -->
+<div id="dialogue" class="hidden">
+  <div id="dlgName">なまえ</div>
+  <div id="dlgText"></div>
+  <div id="dlgNext"></div>
+</div>
+
+<!-- 取得カード -->
+<div id="getCard" class="hidden">
+  <div id="getIcon"></div>
+  <div id="getName">さかな</div>
+  <div id="getSub"></div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<!-- パネル共通 -->
+<div id="panelWrap" class="hidden">
+  <div id="panel">
+    <div id="panelHead"><div id="panelTitle">パネル</div><button id="panelClose" aria-label="とじる" data-icon="close"></button></div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<!-- タイトル（本家式: 村の風景＋ロゴ＋はじめから/つづきから） -->
+<div id="title">
+  <div id="titleCard">
+    <div id="titleLogo" aria-label="とびだせ どうぶつたちの森">
+      <span class="logoTop"><span>と</span><span>び</span><span>だ</span><span>せ</span></span>
+      <span class="logoMain"><span>ど</span><span>う</span><span>ぶ</span><span>つ</span><span>た</span><span>ち</span><span>の</span><span class="logoMori">森</span></span>
+      <span class="logoLeaf" data-icon="leaf"></span>
+    </div>
+    <div id="titleMenu">
+      <button id="btnNew" class="menuBtn">住人とうろく</button>
+      <button id="btnContinue" class="menuBtn">つづきから</button>
+      <div id="saveInfo" class="hidden"></div>
+    </div>
+    <div id="titleNote">タッチした場所にスティックが出るよ。<br>タップした場所へ歩くこともできる。</div>
+    <div id="titleCredit">非商用オリジナル作品 / three.js (MIT) / ペット: Kenney Cube Pets (CC0) / フォント: Mochiy Pop One・Zen Maru Gothic・Kiwi Maru (OFL)</div>
+  </div>
+</div>
+
+<!-- 導入: 選択肢 / 名前入力 / スキップ / 暗転 -->
+<div id="choiceBox" class="hidden"></div>
+<div id="nameBox" class="hidden">
+  <div id="nameLabel">なまえを おしえてね</div>
+  <div id="nameRow">
+    <input id="nameInput" type="text" maxlength="6" autocomplete="off"
+      autocapitalize="off" enterkeyhint="done" placeholder="8もじまで">
+    <button id="nameOk">けってい</button>
+  </div>
+  <div id="nameCount">0 / 6</div>
+</div>
+<button id="btnSkip" class="hidden">スキップ ▶▶</button>
+<div id="fadeBlack" class="hidden"></div>
+<div id="confirmBox" class="hidden">
+  <div id="confirmText"></div>
+  <div id="confirmBtns">
+    <button id="confirmYes">はい</button>
+    <button id="confirmNo">いいえ</button>
+  </div>
+</div>
+
+<div id="testlog" class="hidden"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
