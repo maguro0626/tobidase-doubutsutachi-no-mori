@@ -47,6 +47,11 @@ if ('serviceWorker' in navigator) {
   <div id="placeChip" class="chip hidden"></div>
   <div id="hintBar" class="hidden"></div>
 
+  <div id="bookDock">
+    <button id="btnJournal" aria-label="森の手帳"><span data-icon="star"></span>森の手帳<small id="journalHint"></small></button>
+    <button id="waypoint" class="hidden" aria-label="案内を終了"><b id="wayArrow">↑</b><span id="wayName"></span> ×</button>
+    <span id="meal"></span>
+  </div>
   <div id="sideBtns">
     <button id="btnBag" class="roundBtn" aria-label="もちもの" data-icon="bag"></button>
     <button id="btnDex" class="roundBtn" aria-label="ずかん" data-icon="book"></button>
@@ -73,7 +78,7 @@ if ('serviceWorker' in navigator) {
   <div id="getName">さかな</div>
   <div id="getSub"></div>
 </div>
-<div id="toast" class="hidden"></div>
+<div role="status" id="toast" class="hidden"></div>
 
 <!-- パネル共通 -->
 <div id="panelWrap" class="hidden">
@@ -91,12 +96,13 @@ if ('serviceWorker' in navigator) {
       <span class="logoMain"><span>ど</span><span>う</span><span>ぶ</span><span>つ</span><span>た</span><span>ち</span><span>の</span><span class="logoMori">森</span></span>
       <span class="logoLeaf" data-icon="leaf"></span>
     </div>
+    <div id="edition"><span data-icon="star"></span> 星あかり祭と みんなの畑</div>
     <div id="titleMenu">
       <button id="btnNew" class="menuBtn">住人とうろく</button>
       <button id="btnContinue" class="menuBtn">つづきから</button>
       <div id="saveInfo" class="hidden"></div>
     </div>
-    <div id="titleNote">タッチした場所にスティックが出るよ。<br>タップした場所へ歩くこともできる。</div>
+    <div id="titleNote">ドラッグかタップで歩こう。<br>最初は森の手帳を開いて、噴水の西へ。</div>
     <div id="titleCredit">非商用オリジナル作品 / three.js (MIT) / ペット: Kenney Cube Pets (CC0) / フォント: Mochiy Pop One・Zen Maru Gothic・Kiwi Maru (OFL) / BGM: cynicmusic・Joth・Geomancer・Kistol (OpenGameArt, CC0)</div>
   </div>
 </div>
@@ -107,7 +113,7 @@ if ('serviceWorker' in navigator) {
   <div id="nameLabel">なまえを おしえてね</div>
   <div id="nameRow">
     <input id="nameInput" type="text" maxlength="6" autocomplete="off"
-      autocapitalize="off" enterkeyhint="done" placeholder="8もじまで">
+      autocapitalize="off" enterkeyhint="done" placeholder="6もじまで">
     <button id="nameOk">けってい</button>
   </div>
   <div id="nameCount">0 / 6</div>

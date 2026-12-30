@@ -302,3 +302,98 @@ input[type=range].volRange{flex:1;min-height:48px;accent-color:var(--leaf);width
 #testlog{position:fixed;left:8px;top:8px;z-index:99;background:rgba(0,0,0,.84);color:#b6ffb6;
   font:12px/1.5 monospace;padding:10px 12px;border-radius:12px;white-space:pre-wrap;max-width:92vw}
 @media (max-height:640px){.logoMain{font-size:37px}.logoMori{font-size:50px}#titleCard{padding:22px 26px 17px}}
+
+/* 森の手帳 */
+#bookDock{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 70px);
+  display:grid;justify-items:start;gap:9px;font-weight:800}
+#bookDock button,#meal:not(:empty){pointer-events:auto;display:flex;gap:6px;align-items:center;min-height:42px;
+  border-radius:24px;background:#305e60;color:#fffdf0;font-size:14px;padding:5px 12px;font-weight:800;
+  border:2px solid #fffcdf;box-shadow:0 4px 0 #23392b44,0 5px 12px #43312333}
+#btnJournal span{color:#ffd775;font-size:18px}
+#btnJournal small{color:#f6ecc6;font-size:11px}
+#btnJournal.ready small{color:#594116;border-radius:16px;background:#ffdb74;padding:3px 6px}
+#bookDock #waypoint{background:#fff9e9;color:#325953;font-size:13px}
+#wayArrow{display:block;font:900 21px/1 sans-serif;color:#ec664a}
+#meal:not(:empty){min-height:30px;font-size:12px;pointer-events:none;background:#824e3c}
+#placeChip:not(.hidden)~#bookDock{top:calc(env(safe-area-inset-top,0px) + 113px)}
+#toast{max-width:92vw;white-space:normal;text-align:center;width:max-content;pointer-events:none}
+.journal{color:#40392c;font-size:14px;font-weight:700}
+.journal nav,.jActions{display:flex;align-items:center;gap:6px}
+.journal nav{position:sticky;top:-9px;background:#fffaf0;padding:9px 0 12px;z-index:1}
+.jAct{border-radius:15px;padding:10px 13px;min-height:42px;color:white;background:#347465;font-weight:800;
+  font-size:14px;box-shadow:0 3px #225444;white-space:nowrap}
+.jActions{margin:12px 0}
+.journal nav .jAct,.jActions .jAct{flex:1;padding:8px 3px}
+.journal nav .jAct:not(.active),.jAct.light{background:#e1efdb;color:#346250;box-shadow:0 3px #c8debf}
+.jAct.gold{background:#ffd270;color:#693f20;box-shadow:0 3px #eba947}
+.jAct:disabled{background:#ece8df;color:#857f75;box-shadow:0 3px #dcd7c9;cursor:default}
+.jHero{border-radius:23px 23px 0 0;padding:16px 18px 15px;color:#fff8d7;
+  background:radial-gradient(circle at 84% 33%,#fff4bc 0 16px,#f5dc9233 17px 24px,transparent 25px),
+  radial-gradient(ellipse 45% 66% at 104% 100%,#27675f 99%,transparent),
+  radial-gradient(ellipse 48% 57% at 80% 112%,#488c73 99%,transparent),
+  radial-gradient(circle at 66% 18%,#fff9c7 1px,transparent 2px),
+  radial-gradient(circle at 72% 42%,#fff9c7 1.5px,transparent 2.5px),
+  linear-gradient(160deg,#283c62,#467792 80%)}
+.jHero small{letter-spacing:.08em}
+.jHero strong{display:block;font-size:23px;margin:4px 0 8px;color:#fff}
+.jHero i{font-size:17px;margin-right:4px;color:#ffffff3b}
+.jHero i.lit{color:#ffd46b}
+.jLetter{padding:15px 16px;background:#fff;border-radius:0 0 20px 20px;box-shadow:0 4px #e9ddc5}
+.jLetter>b,.jRow em,.enough{color:#327665;font-style:normal}
+.jLetter p,.jNote{line-height:1.7;margin:6px 0 12px;color:#71634e;font-size:13px}
+.jGoal,.jRow{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.jGoal b{white-space:nowrap}
+.jLetter progress{width:100%;height:11px;accent-color:#58a47e;margin:6px 0 12px}
+.jHeading{font-size:16px;margin:18px 0 8px}
+.jRow{background:#fffdf9;padding:11px 10px;border-radius:16px;margin:8px 0;box-shadow:0 2px #eadfc8}
+.jRow>div{flex:1}
+.jRow small,.jPlots small{display:block;color:#756754;line-height:1.55;font-size:12px;margin-top:3px}
+.jRow em{font-size:11px}
+.jIcon,.journal .icBadge{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;color:white;flex:none}
+.jRow .icSvg,.jPlots .icSvg{width:24px;height:24px}
+.jRow button .icSvg{width:15px;height:15px}
+.jPlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.jPlots>div{display:grid;justify-items:center;align-content:center;min-height:96px;color:#907759;background:#f2e5cc;border-radius:15px;font-size:13px}
+.jPlots .growing{background:#e8f0d6;color:#315e47}
+.jPlots .ripe{background:#ffe5a0;color:#6c4823}
+.jPlots b{margin-top:4px}
+.journal summary{cursor:pointer;padding:16px 0;color:#33715c}
+@media(max-width:440px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:365px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jAct,.journal{font-size:12px}
+  .jRow{padding:9px 6px;gap:6px}
+  #panelBody{padding-left:11px;padding-right:11px}
+  .chip{padding:6px 9px;gap:4px}
+  #moneyChip{font-size:15px}
+  #clockTime{font-size:16px}
+}
+@media(max-height:550px){
+  #sideBtns{flex-direction:row;gap:6px}
+  .roundBtn{width:43px;height:43px}
+  #placeChip{top:12px}
+  #placeChip:not(.hidden)~#bookDock{top:70px}
+  #panel{max-height:98dvh}
+  #titleCard{max-height:95dvh;overflow:auto;touch-action:pan-y}
+}
+.pairBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px auto;max-width:min(100%,50dvh)}
+.pairBoard button{aspect-ratio:1;border-radius:22%;font-size:clamp(20px,7vw,34px);background:linear-gradient(140deg,#38718b,#314361);color:#ffe395;border:3px solid white;box-shadow:0 3px #b6aa92}
+.pairBoard button.face{background:var(--pair);color:white}
+.pairBoard button:disabled{opacity:.5}
+.pairs{text-align:center;font-weight:800}
+.pairs small{display:block;font-size:13px}
+.pairStats{background:#f7e6bf;border-radius:17px;padding:12px}
+#titleCard{max-height:calc(100dvh - 62px);overflow-y:auto;touch-action:pan-y}
+.logoMain{font-size:min(9vw,42px)}
+.logoMain .logoMori{font-size:1.26em}
+#edition{font-weight:900;color:#396563;letter-spacing:.15em;background:#e0ecd4;font-size:13px;border-radius:22px;padding:6px 13px;width:max-content;margin:0 auto 14px}
+#edition .icSvg{color:#c78623}
+#titleMenu.hasSave #btnContinue{order:-2}
+#titleMenu.hasSave #saveInfo{order:-1}
+#titleMenu.hasSave #btnNew{min-height:45px;font-size:16px;box-shadow:none;background:#e1edda;color:#41614b}
+#toast{top:calc(env(safe-area-inset-top,0px) + 88px)}
+body:has(#panelWrap:not(.hidden)) #toast{top:8px}
+.jLetter progress{appearance:none;border:0;border-radius:20px;background:#eee6d5;overflow:hidden}
+.jLetter progress::-webkit-progress-bar{background:#eee6d5}
+.jLetter progress::-webkit-progress-value{background:#62ab83;border-radius:20px}
+#btnAction.bite{background:#ff785c;color:#fff;border-color:#fff6a7;box-shadow:0 0 0 9px #ffe482a8}

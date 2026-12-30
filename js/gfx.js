@@ -536,7 +536,7 @@ export class PostFX {
       tDiffuse: { value: this.rt.texture },
       uTexel: { value: new THREE.Vector2(1/390, 1/844) },
       uBloom: { value: this.bloom },
-      uSaturation: { value: 1.13 },
+      uSaturation: { value: 1.06 },
       uWarmth: { value: 0.035 },
       uNight: { value: 0 },
       uTime: { value: 0 },
@@ -551,7 +551,7 @@ export class PostFX {
         uniform float uBloom, uSaturation, uWarmth, uNight, uTime;
         vec3 bright(vec3 c){
           float l = max(c.r, max(c.g, c.b));
-          return c * smoothstep(0.72, 1.35, l);
+          return c * smoothstep(1.1, 2.3, l);
         }
         void main(){
           vec3 col = texture2D(tDiffuse, vUv).rgb;
@@ -576,13 +576,24 @@ export class PostFX {
           // ビネット
           vec2 d = vUv - 0.5;
           col *= 1.0 - dot(d, d) * 0.34;
-          gl_FragColor = vec4(col, 1.0);
+          gl_FragColor = vec4(max(col,vec3(0.0)), 1.0);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     });
     this.quadScene = new THREE.Scene();
     this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+  }
+  setQuality(level){
+    // 低画質ではマルチサンプルとブルーム専用のミップ生成を省く。
+    const samples = [4, 2, 0, 0][level];
+    const mips = level < 3;
+    if(this.rt.samples === samples && this.rt.texture.generateMipmaps === mips) return;
+    this.rt.dispose();
+    this.rt.samples = samples;
+    this.rt.texture.generateMipmaps = mips;
+    this.rt.texture.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   }
   setSize(w, h, pixelRatio){
     const pw = Math.max(2, Math.floor(w * pixelRatio)), ph = Math.max(2, Math.floor(h * pixelRatio));
@@ -779,6 +790,14 @@ const P = {
   museum: '<path d="m12 3 9 5.2H3Z"/><path d="M5 10.4h2.6V18H5zM10.7 10.4h2.6V18h-2.6zM16.4 10.4H19V18h-2.6z" opacity=".55"/><path d="M3.4 19.6h17.2v1.9H3.4Z"/>',
   tool: '<path d="M14.6 3.4a4.6 4.6 0 0 0-4.4 6L3.8 15.8a2.5 2.5 0 1 0 3.5 3.5l6.4-6.4a4.6 4.6 0 0 0 6-4.4l-3.2 3.2-2.8-.7-.7-2.8Z"/>',
   wood: '<path d="M4.5 15.5c-1.6-1.6-1.6-4.2 0-5.8L15 4.2c1.6-1.6 4.2-1.6 5.8 0s1.6 4.2 0 5.8L10.3 20.5c-1.6 1.6-4.2 1.6-5.8 0Z" opacity=".45"/><circle cx="7.4" cy="16.6" r="2.5"/><circle cx="7.4" cy="16.6" r="1.1" fill="#fff" opacity=".8"/>',
+  carrot:'<path d="M3 21Q8 2 15 9T3 21M14 7Q13 1 16 1L17 6Q21 0 23 4L19 7Q25 8 21 11L17 10Z"/>',
+  wheat:'<path d="M11 23v-4Q4 18 4 13Q10 13 11 17V12Q4 11 4 6Q10 6 11 10Q8 4 12 1Q16 4 13 10Q14 6 20 6Q20 11 13 12V17Q14 13 20 13Q20 18 13 19V23Z"/>',
+  tomato:'<path d="M8 7C-2 6 1 25 12 21C23 25 26 6 16 7L18 12L12 9L6 12Z"/><path d="M5 4L11 5L13 1L14 5L20 4L15 7L16 9L12 7L8 9L9 7Z"/>',
+  pumpkin:'<ellipse cx="12" cy="14" rx="5" ry="8"/><path d="M7 6C-1 6-1 21 7 21Q3 14 7 6M17 6C25 6 25 21 17 21Q21 14 17 6M11 5L9 1L13 1L14 5Z"/>',
+  berry:'<path d="M3 10Q3 4 12 7Q21 4 21 10Q21 16 12 23Q3 16 3 10M5 2L11 4L14 1L15 4L20 2L16 6H8Z"/><path d="M8 10V12M16 10V12M12 15V17" stroke="#d84b64" stroke-width="2"/>',
+  drink:'<path d="M3 7H18V17Q18 21 11 21T3 17ZM17 9Q25 8 22 15Q21 17 17 17V15Q23 13 18 11Z"/><path d="M8 5Q6 3 8 1M13 5Q11 3 13 1" fill="none" stroke="currentColor" stroke-width="2"/>',
+  bread:'<path d="M4 12C-1 8 4 3 8 4Q12 1 16 4C21 3 25 9 20 12V21H4Z"/><path d="M9 7L7 11M14 7L12 11" stroke="#cf9143" stroke-width="2"/>',
+  dish: '<path d="M2 11h20a10 10 0 0 1-20 0M7 21h10v2H7Z"/><path d="M7 8q2-1 0-3M12 8q2-2 0-6M17 8q2-1 0-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   seed: '<path d="M12 21v-7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13.5C12 9.6 9.4 6.8 5.6 6.2c.2 4 2.6 6.9 6.4 7.3Zm0 0c0-4.4 2.6-7.4 6.8-8-.1 4.4-2.6 7.4-6.8 8Z"/>',
   gift: '<rect x="4" y="9.5" width="16" height="11" rx="1.6" opacity=".5"/><path d="M3.4 6.2h17.2v3.6H3.4ZM10.8 6.2h2.4v14.3h-2.4Z"/><path d="M12 6.2C10 6.2 7.8 5 7.8 3.4c0-1.2 1-2 2.2-1.7 1.5.4 2 2.4 2 4.5Zm0 0c2 0 4.2-1.2 4.2-2.8 0-1.2-1-2-2.2-1.7-1.5.4-2 2.4-2 4.5Z"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.2" opacity=".4"/><path d="m4 7.5 8 6 8-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -804,6 +823,9 @@ const ITEM_ICON = {
   chair:'chair', table:'table', lamp:'lamp', plant:'plant', rug:'rug',
   shelf:'shelf', bed:'bed', tv:'tv',
   sofa:'sofa', piano:'music', aquarium:'fish', fireplace:'sparkle',
+  carrot:'carrot',tomato:'tomato',pumpkin:'pumpkin',berry:'berry',wheat:'wheat',mint:'leaf',corn:'wheat',turnip:'seed',
+  tea:'drink',cider:'drink',sundae:'drink',bread:'bread',pie:'bread',tart:'bread',pizza:'bread',crepe:'bread',salad:'leaf',
+  basket:'bag',teapot:'dish',globe:'boat',beacon:'star',
   wood:'wood', moneybag:'coin', seed:'seed', sapling:'seed',
 };
 const ITEM_TINT = {
@@ -812,8 +834,8 @@ const ITEM_TINT = {
   treasure:'#ffb84d', seed:'#5da85f',
 };
 export function itemIconSvg(id, kind){
-  const byKind = { fish:'fish', bug:'butterfly', fruit:'fruit', fossil:'bone' };
+  const byKind = { dish:'dish', crop:'seed', fish:'fish', bug:'butterfly', fruit:'fruit', fossil:'bone' };
   const name = ITEM_ICON[id] || byKind[kind] || 'sparkle';
-  const tint = ITEM_TINT[kind] || '#5da85f';
+  const tint = ({salad:'#589c66',tea:'#55988d',cider:'#ca6253',pie:'#d78233',jam:'#d05269',bread:'#d5a146',tart:'#c76876',sundae:'#539dba',carrot:'#e58230',wheat:'#dcab48',tomato:'#e96043',mint:'#42a282',corn:'#eeb834',turnip:'#96ae65',berry:'#de5978',pumpkin:'#d47b30'})[id] || (kind==='dish'?'#bd7154':ITEM_TINT[kind]) || '#5da85f';
   return `<span class="icBadge" style="--tint:${tint}">${iconSvg(name)}</span>`;
 }
