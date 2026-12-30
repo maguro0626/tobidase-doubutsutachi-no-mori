@@ -1,0 +1,26 @@
+// Vector charms for the HUD and stationery.
+const shapes={
+ rain:'<path fill="#a5d1e7" d="M7 20a6 6 0 0 1 0-12q6-10 14-2 7-1 7 6 5 7-4 8Z"/><path d="M10 24l-2 5m9-5-2 5m9-5-2 5" stroke="#2677ae" stroke-width="3"/>',
+ sun:'<path stroke="#e49619" stroke-width="3" d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/><circle cx="16" cy="16" r="8" fill="#ffcb37" stroke="#e49619"/>',
+ moon:'<path fill="#ffd450" d="M22 4A13 13 0 1 0 29 22 14 14 0 0 1 22 4Z"/><path d="M9 3v6M6 6h6"/>',
+ coin:'<circle fill="#ffbb15" stroke="#c67417" cx="16" cy="16" r="14"/><circle fill="none" stroke="#ffec7a" cx="16" cy="16" r="11"/><path fill="#fff19b" stroke="#d98619" d="M16 7l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/>',
+ bag:'<rect x="10" y="3" width="12" height="9" rx="3" fill="#ffc557"/><rect x="3" y="9" width="26" height="20" rx="5" fill="#cd6331"/><path d="M2 12Q2 7 7 7h18q5 0 5 5v5q-14 5-28 0Z" fill="#fa9350"/><rect x="13" y="15" width="6" height="8" rx="1.8" fill="#ffdf68"/><path stroke="#ffe4a5" d="M6 11h7"/>',
+ letter:'<g transform="rotate(-10,16,16)"><rect x="2" y="6" width="28" height="21" rx="3.5" fill="#fffdf2"/><path d="M4 25l11-10 13 10M3 8l13 11L29 8" fill="#ffe8b9"/><circle cx="16" cy="18" r="4.2" fill="#f26d55" stroke="#ac4934"/></g>',
+ craft:'<path fill="#bb733a" d="M3 25 20 9l4 4L8 30Q2 31 3 25Z"/><path fill="#5996aa" d="M10 10 18 3l6 2-1 3 7 6-6 6-6-8-4 2Z"/><path d="M15 9l4-3" stroke="white"/><path d="M7 4v7M3.5 7h7m13 18h6m-3-3v6" stroke="#ec9e1f" stroke-width="2.6"/>',
+ book:'<rect x="4" y="5" width="24" height="25" rx="4" fill="#fff5cf"/><path d="M5 26V6q0-4 4-4h18v23H9q-3 0-4 2Z" fill="#51b997"/><path d="M9 3v22"/><path fill="#fff29d" stroke="#287562" d="M14 17Q11 9 23 8q2 12-9 9Zm-1 3 6-7"/>',
+ menu:'<path d="M6 8h20M6 16h20M6 24h20" stroke="currentColor" stroke-width="3.4"/>',
+ sound:'<path d="M4 12h5l8-7v22l-8-7H4z" fill="currentColor"/><path d="M21 11q5 5 0 10M25 7q9 9 0 18" stroke="currentColor" stroke-width="2.5"/>',
+ mute:'<path d="M3 12h5l8-7v22l-8-7H3z" fill="currentColor"/><path d="m21 12 8 8m-8 0 8-8" stroke="currentColor" stroke-width="3"/>',
+ arrow:'<path d="m12 7 9 9-9 9" stroke-width="4" stroke="currentColor"/>',
+ close:'<path d="m8 8 16 16M8 24 24 8" stroke-width="3.8" stroke="currentColor"/>',
+ talk:'<path d="M5 22Q-3 5 15 4q16 0 15 12-1 12-15 10L5 30l2-7Z" fill="#fffdf2"/><path stroke-width="3.6" d="M10 15h.1m6 0h.1m6 0h.1"/>',
+ hand:'<path fill="#fff8d8" d="m9 18-1-9q1-4 4-1l1 5V5q2-4 4 0l1 8 1-7q3-3 4 1l-1 8 3-5q3-2 4 2l-4 13q-9 10-17-1L2 16q1-4 4-1Z"/>',
+ run:'<path d="m13 4 11 2-3 9q0 3 7 5 4 2 0 7H7q-3-5 3-12Z" fill="#95643c"/><path d="M10 13l11 2 3-9-11-2ZM7 24h22v4H7Z" fill="#fffcda"/><path d="M2 9h6m-7 6h5m-4 6h2" stroke-width="2.5"/>',
+ pin:'<path fill="#ec6952" d="M16 30S5 19 5 13a11 11 0 1 1 22 0Q27 19 16 30Z"/><circle cx="16" cy="13" r="4" fill="#fff8d8"/>',
+ fish:'<path fill="#6ecde4" d="M8 14Q20 2 30 16 20 29 8 18L2 23V9Z"/><circle cx="23" cy="14" r="1.3" fill="#513624"/>',
+ bug:'<path fill="#ff9569" d="M16 14Q2-6 2 12q0 6 6 6-9 16 8 5 17 11 8-5 6 0 6-6 0-18-14 2Z"/><path d="M16 24V12l-4-8m4 8 4-8"/>',
+ dig:'<path fill="#7acbd9" d="M2 12 9 4h14l7 8-14 17Z"/><path d="M3 12h26M16 4l-6 8 6 17 6-17Z"/>',
+ leaf:'<path fill="#85cc55" d="M8 24Q-5 7 28 4q2 28-20 20Z"/><path d="M4 29 20 13" stroke-width="3"/>',
+ stamp:'<path d="M7 3h18l4 4v18l-4 4H7l-4-4V7Z" fill="#ed7150"/><path stroke="#fffad7" stroke-width="3" d="m8 16 6 6L24 10"/>',
+};
+export const icon=(key,size=28)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 32 32" fill="none" stroke="#633e28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(shapes[key]||shapes.leaf)+'</svg>';

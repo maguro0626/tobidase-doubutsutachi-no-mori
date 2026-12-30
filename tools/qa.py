@@ -97,6 +97,6 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),Quiet) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
-        test(browser.new_page(service_workers='block'),f'http://127.0.0.1:{server.server_port}/')
+        test(browser.new_page(service_workers='block'),f'http://127.0.0.1:{server.server_port}/classic.html')
         browser.close()
         server.shutdown()
